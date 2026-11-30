@@ -6,6 +6,19 @@ const ARCHIVE_KEY = "finger_hub_archived_v1";
 // Add future games/apps here; the grid renders from this list.
 const HUB_ITEMS = [
     {
+        id: "kindling",
+        title: "Kindling",
+        description: "Open an illustrated field guide to rebuilding civilization. Turn the paper pages, explore the plates and follow the crafts behind a village mill.",
+        type: "app",
+        href: "Kindling/Kindling.html",
+        short: "Ki",
+        accent: "amber",
+        status: "new",
+        featured: true,
+        tags: ["book", "reading", "field guide", "crafts", "civilization"],
+        cta: "Open book"
+    },
+    {
         id: "zacroom",
         title: "Zachary’s Room",
         description: "Save furniture finds, plan a measured room in 3D, and open Zachary’s Vision. Private, local and ready for offline use.",

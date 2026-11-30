@@ -1,0 +1,11 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Drawing proofs</title>
+<link rel="stylesheet" href="style.css">
+<style>body{display:block;background:#f4efdf;color:#333;padding:10px}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g div{background:#fbf6ea;border:1px solid #ccc}.g svg{width:100%;height:auto;display:block}.g p{margin:2px 6px;font:12px sans-serif}</style>
+<div class="g" id="g"></div>
+<script src="drawings.js"></script>
+<script>
+  const keys = (new URLSearchParams(location.search).get("k") || "").split(",").filter(Boolean);
+  document.getElementById("g").innerHTML = Object.entries(window.DRAWINGS).filter(([k]) => !keys.length || keys.includes(k)).map(([k, d]) => `<div><p>${k}</p>${d.svg}</div>`).join("");
+</script>

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1b231f">
+  <title>Kindling · An Illustrated Field Guide to Rebuilding Civilization</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='9' fill='%231f3a33'/%3E%3Cpath d='M24 9c-4 7-10 10-10 19a10 10 0 0 0 20 0c0-6-3-8-4-12-1 4-3 5-4 5 1-5 0-8-2-12z' fill='none' stroke='%23e0c48c' stroke-width='2.2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preload" as="font" type="font/woff2" href="vendor/cormorant.woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="vendor/page-flip.browser.js"></script>
+  <script defer src="chapters-a.js"></script>
+  <script defer src="chapters-b.js"></script>
+  <script defer src="records.js"></script>
+  <script defer src="archive-plates.js"></script>
+  <script defer src="studies-a.js"></script>
+  <script defer src="studies-b.js"></script>
+  <script defer src="drawings.js"></script>
+  <script defer src="content.js"></script>
+  <script defer src="community.js"></script>
+  <script defer src="reader.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <button class="brand" id="title-page" title="Close the book" aria-label="Kindling, go to the front cover"><span class="brand-mark" data-icon="flame"></span><span id="brand-title">Kindling</span></button>
+    <span class="mast-divider"></span>
+    <span class="mast-subtitle" id="mast-location">An Illustrated Field Guide to Rebuilding Civilization</span>
+    <nav class="tools" aria-label="Reading tools">
+      <button class="contents-tool" id="contents-button" aria-haspopup="dialog" title="Contents and search (/)"><i data-icon="contents"></i><span>Contents</span></button>
+      <span class="tool-rule"></span>
+      <button class="icon-button" id="save-button" title="Bookmark this spread (B)" aria-label="Bookmark this spread" aria-pressed="false"><i data-icon="bookmark"></i></button>
+      <button class="icon-button" id="reading-button" title="Reading view, sources and credits (R)" aria-label="Reading view, sources and credits"><span class="type-icon">Aa</span></button>
+      <button class="icon-button" id="sound-button" title="Page sounds" aria-label="Page sounds" aria-pressed="true"><i data-icon="sound"></i></button>
+      <button class="icon-button" id="full-button" title="Enter full screen" aria-label="Enter full screen"><i data-icon="full"></i></button>
+    </nav>
+  </header>
+  <main class="reading-room">
+    <div class="book-position">
+      <div class="book-shell" id="book-shell">
+        <div class="binding" aria-hidden="true"></div>
+        <div class="sheets" aria-hidden="true"></div>
+        <div class="silk" aria-hidden="true"></div>
+        <div class="marker" aria-hidden="true"></div>
+        <div id="book" aria-label="Illustrated book"></div>
+      </div>
+    </div>
+    <nav class="page-navigation" aria-label="Page navigation">
+      <button id="previous" class="turn-control" title="Previous page (Left arrow)" aria-label="Previous page"><i data-icon="left"></i></button>
+      <button id="page-jump" class="page-counter" title="Go to a page" aria-haspopup="dialog"><span data-icon="smallBook"></span><span id="page-label">Front cover</span><span class="counter-slash">/</span><span id="total-pages"></span></button>
+      <button id="next" class="turn-control" title="Next page (Right arrow)" aria-label="Next page"><i data-icon="right"></i></button>
+    </nav>
+  </main>
+  <footer class="desk-footer">
+    <div class="progress" id="progress" aria-label="Parts of the book"></div>
+    <div class="footer-row"><span class="gesture"><span data-icon="hand"></span> Drag a page edge, or click it, to turn</span><span class="key-hint"><kbd>←</kbd><kbd>→</kbd> turn <kbd>/</kbd> search <kbd>B</kbd> bookmark</span></div>
+  </footer>
+  <div class="toast" id="toast" role="status"></div>
+  <div class="sr-only" id="page-announcement" aria-live="polite"></div>
+  <dialog id="contents-panel" class="side-panel" aria-labelledby="contents-heading">
+    <div class="panel-header"><span class="eyebrow">Kindling</span><button data-close class="dialog-close" aria-label="Close contents"><i data-icon="close"></i></button></div>
+    <h2 id="contents-heading">Contents</h2>
+    <label class="search-box"><i data-icon="search"></i><input id="search" type="search" placeholder="Search every page: lye, latitude, kiln…" aria-label="Search the book"></label>
+    <div class="tab-row"><button id="all-tab" class="tab active" aria-pressed="true">Chapters</button><button id="saved-tab" class="tab" aria-pressed="false">Bookmarks <span id="saved-count"></span></button></div>
+    <div id="contents-list" class="contents-list"></div>
+    <div class="panel-foot"><button id="cover-link"><i data-icon="openBook"></i> Front cover</button><button id="tree-link"><i data-icon="tree"></i> Tree of making</button><button id="edition-link">About</button></div>
+  </dialog>
+  <dialog id="reader-panel" class="reading-panel" aria-labelledby="reader-heading">
+    <div class="reader-top"><span class="eyebrow" id="reader-kicker">Reading view</span><button data-close class="dialog-close" aria-label="Close reading view"><i data-icon="close"></i></button></div>
+    <div id="reading-copy"></div>
+  </dialog>
+  <dialog id="jump-panel" class="jump-panel" aria-labelledby="jump-heading">
+    <div class="panel-header"><span class="eyebrow">Navigation</span><button data-close class="dialog-close" aria-label="Close page navigation"><i data-icon="close"></i></button></div>
+    <h2 id="jump-heading">Go to a page</h2>
+    <form id="jump-form"><label for="page-input" id="jump-label">Page number</label><div class="jump-input"><input id="page-input" type="number" min="1" required><button type="submit">Go to page</button></div></form>
+  </dialog>
+  <noscript>This illustrated book needs JavaScript enabled to turn its pages.</noscript>
+</body>
+</html>
