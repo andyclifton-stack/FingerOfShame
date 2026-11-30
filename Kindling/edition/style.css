@@ -165,7 +165,7 @@ button svg,[data-icon] svg{width:100%;height:100%;display:block}
 .page.close-set .priorities li{padding:.55cqh 0;font-size:3cqw}.page.close-set .aside-line{display:none}
 .page.compact .colophon p,.colophon.compact p{font-size:3.1cqw}.colophon.close-set p{font-size:2.9cqw;margin-bottom:1cqh}.colophon.close-set .col-emblem{display:none}
 .page.close-set .toc{font-size:3.1cqw}.page.close-set .toc li .goto{padding:.3cqh 0}.page.close-set .toc .part-row span{font-size:4cqw}
-.page.tight .lede{display:none}.page.tight .key-row p,.page.tight .priorities li{font-size:2.8cqw}.page.tight .priorities li{padding:.35cqh 0}.page.tight .priorities li:before{font-size:5.5cqw}
+.page.tight .key-row{padding:.35cqh 0;line-height:1}.page.tight .key-icon{width:5cqw;height:5cqw}.page.tight .lede{display:none}.page.tight .key-row p,.page.tight .priorities li{font-size:2.8cqw}.page.tight .priorities li{padding:.35cqh 0}.page.tight .priorities li:before{font-size:5.5cqw}
 .page.tight .toc{font-size:2.9cqw}.page.tight .toc li .goto{padding:.15cqh 0}.page.tight .toc .part-row{margin-top:1cqh}
 .page.tight .leaf-subtitle{display:none}
 
@@ -249,18 +249,16 @@ button svg,[data-icon] svg{width:100%;height:100%;display:block}
 .page.tight.part-open .part-numeral{font-size:15cqw}
 
 /* tree, index, colophon */
-.tree-art{flex:1;min-height:0;margin:1.5cqh -3cqw 0}
-.tree-art svg{width:100%;height:100%;display:block}
-.t-heading{font:600 38px var(--serif);fill:#2e251c;letter-spacing:-1px}
-.t-legend{font:italic 500 17px var(--serif);fill:#6d5c45}
-.t-col{font:700 11px var(--sans);letter-spacing:2.4px;text-transform:uppercase;fill:#9a8566;text-anchor:middle}
-.t-edge{fill:none;stroke:#b08a5c;stroke-width:1.4;opacity:.75}
-.t-head{fill:none;stroke:#b08a5c;stroke-width:1.4}
-.t-node{cursor:pointer}
-.t-node rect{fill:color-mix(in srgb,var(--tab) 13%,#fbf6ea);stroke:var(--tab);stroke-width:1.6;transition:fill .2s}
-.t-node:hover rect{fill:color-mix(in srgb,var(--tab) 28%,#fbf6ea)}
-.t-title{font:700 17.5px var(--serif);fill:#2e251c;text-anchor:middle}
-.t-page{font:600 10px var(--sans);letter-spacing:1px;fill:#86745a;text-anchor:middle}
+.tree-page h1{font-size:6.5cqw}
+.branch-key{margin:0 0 1cqh;font:600 2.6cqw/1.3 var(--serif);color:var(--rust)}
+.tree-branch{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.24fr);align-items:center;gap:1cqw;border-top:1px solid #bfad8e99;padding:.45cqh 0}
+.tree-branch button{width:100%;font:600 3.35cqw/1.05 var(--serif);padding:0;text-align:left}
+.branch-links{display:grid;gap:.23cqh}.branch-links button{font-size:2.92cqw;font-weight:500}
+.tree-branch small{font:600 2cqw var(--sans);color:var(--rust);white-space:nowrap}
+.branch-direction{color:var(--rust);font-size:3.3cqw}
+.reference-tree .tree-branch{gap:8px;padding:6px 0}.reference-tree .tree-branch button{font:600 18px/1.25 var(--serif)}
+.reference-tree .branch-direction{font-size:20px}.reference-tree .tree-branch small{font:600 12px var(--sans)}
+
 .ix{list-style:none;margin:2cqh 0 0;padding:0;columns:2;column-gap:5cqw;font:500 3.05cqw/1.22 var(--serif);flex:1;min-height:0}
 .ix li{break-inside:avoid;padding:.1cqh 0;text-indent:-2cqw;padding-left:2cqw}
 .ix-letter{font:700 2.3cqw/1 var(--sans)!important;letter-spacing:.16em;color:var(--rust);margin:1cqh 0 .4cqh;text-indent:0!important;padding-left:0!important}

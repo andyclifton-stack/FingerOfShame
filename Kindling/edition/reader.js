@@ -65,6 +65,7 @@
         const base = def.ref ? original[def.ref] : {};
         if (!base) throw new Error("Missing essay " + def.ref);
         const s = { ...base, ...def, id: def.id || def.ref, chapter: ch, part, j, n: spreads.length };
+        if (def.additionalSources) s.sources = [...(s.sources || []), ...def.additionalSources];
         s.plates = (def.plates || []).map(k => plate(k, s));
         if (!s.plates.length) throw new Error("No plate for " + s.id);
         spreads.push(s); byId[s.id] = s;
@@ -148,31 +149,31 @@
     const frame = corner("tl") + corner("tr") + corner("bl") + corner("br");
     if (!back) return '<article class="page cover front" data-density="hard"><div class="cover-face">' + frame +
       '<small class="cover-top">An Illustrated Field Guide</small><span class="cover-emblem">' + emblem() + "</span><h1>" + esc(E.title) +
-      '</h1><span class="cover-rule"></span><p>to Rebuilding Civilization</p><small class="cover-foot">Field Edition · Volume I</small></div></article>';
+      '</h1><span class="cover-rule"></span><p>The skills that sustain a community</p><small class="cover-foot">Field Edition · Volume I</small></div></article>';
     return '<article class="page cover back" data-density="hard"><div class="cover-face">' + frame +
-      '<span class="cover-emblem small">' + emblem() + '</span><p class="blurb">When the lights go out, knowledge is the first thing lost and the hardest to find again. <em>' + esc(E.title) +
-      "</em> gathers the essentials — clean water, fire, food, materials, power and the means to remember — into " + spreads.length +
-      " illustrated spreads. Each one explains the principle behind a technology, then gives a method to try, a number to remember and the dangers to respect.</p>" +
+      '<span class="cover-emblem small">' + emblem() + '</span><p class="blurb">Open the storekeeper’s ledger, look beneath the wheel and follow the pipe back to the well. <em>' + esc(E.title) +
+      "</em> follows the work that keeps a community going, in " + spreads.length +
+      " illustrated spreads. Some pages give a household method for a disruption. Others open up a machine or an old trade. A harvest at the village mill brings the people and their skills together.</p>" +
       '<span class="cover-rule"></span><small class="cover-foot">' + E.parts.length + " parts · " + chapterNo + " chapters · " + spreads.length + " spreads</small></div></article>";
   }
   const endpaper = () => '<article class="page endpaper" data-density="hard"><div class="endpaper-face"></div></article>';
   const halfTitle = () => '<article class="page paper-plain half-title recto"><div class="page-face"><span class="ht-emblem">' + emblem() + '</span><h1>' + esc(E.title) + '</h1><span class="ht-rule"></span></div></article>';
   const frontispiece = () => '<article class="page paper-plate frontis verso"><div class="page-face"><figure class="plate-figure"><div class="plate-art">' + art(hero) +
     '</div><figcaption class="plate-caption"><span class="plate-label">Frontispiece</span><h2>' + esc(hero.title) + "</h2></figcaption></figure></div></article>";
-  const titlePage = () => '<article class="page paper-plain title-page recto"><div class="page-face"><small class="tp-kicker">An Illustrated Field Guide to</small><small class="tp-kicker big">Rebuilding Civilization</small>' +
+  const titlePage = () => '<article class="page paper-plain title-page recto"><div class="page-face"><small class="tp-kicker">An Illustrated Field Guide to</small><small class="tp-kicker big">the Skills That Sustain a Community</small>' +
     "<h1>" + esc(E.title) + '</h1><div class="ornament centre" aria-hidden="true"></div><p class="tp-sub">In which the knowledge of water, fire, food, materials, power and record-keeping is set down plainly, with ' +
-    spreads.reduce((n, s) => n + s.plates.length, 0) + ' plates and drawings, for those who must begin again.</p><div class="tp-foot"><span class="tp-mark">' + emblem() + '</span><small>Illustrated Field Edition</small><small>MMXXVI</small></div></div></article>';
+    spreads.reduce((n, s) => n + s.plates.length, 0) + ' plates and drawings, from the wellhead to the village mill.</p><div class="tp-foot"><span class="tp-mark">' + emblem() + '</span><small>Illustrated Field Edition</small><small>MMXXVI</small></div></div></article>';
 
   function howTo(i) {
     const row = (cls, ic, name, text) => '<div class="key-row ' + cls + '"><span class="key-icon">' + icon(ic) + "</span><div><strong>" + name + "</strong><p>" + text + "</p></div></div>";
-    return leaf("paper-text howto fit", i, '<div class="running-head">Before you begin</div><h1>How to Read This Book</h1><p class="leaf-subtitle">Every spread works the same way</p><div class="ornament" aria-hidden="true"></div>' +
-      '<p class="lede">The left-hand page explains a principle: why a thing works. The right-hand page shows it and tells you what to do. Chapters follow roughly the order in which a community needs them.</p>' +
+    return leaf("paper-text howto fit", i, '<div class="running-head">Before you begin</div><h1>How to Read This Book</h1><p class="leaf-subtitle">Principles, plates and field notes</p><div class="ornament" aria-hidden="true"></div>' +
+      '<p class="lede">Read the left page for the principle and the facing plate for detail. Tap Aa for larger type, sources and more plates.</p>' +
       row("k-note", "nib", "Field note", "Something to look for, test or remember in the field.") +
       row("k-method", "method", "Method", "Numbered steps to follow, in order.") +
       row("k-rule", "rule", "Rule of thumb", "A number or check worth knowing by heart.") +
       row("k-caution", "caution", "Caution", "A danger to respect. Read these first.") +
-      row("k-link", "link", "Connection & see also", "Where one craft leads to another. Select a page number to go there.") +
-      '<div class="key-row k-tabs"><span class="key-icon tabs">' + E.parts.map(p => '<i style="--tab:' + p.colour + '"></i>').join("") + '</span><div><strong>Thumb tabs</strong><p>The coloured tab on each page’s edge shows which of the five parts you are in.</p></div></div>' + folio(i));
+      row("k-link", "link", "Connection & see also", "Follow a page number to a related craft.") +
+      '<div class="key-row k-tabs"><span class="key-icon tabs">' + E.parts.map(p => '<i style="--tab:' + p.colour + '"></i>').join("") + '</span><div><strong>Thumb tabs</strong><p>The coloured tab on each page’s edge shows your part of the book.</p></div></div>' + folio(i));
   }
   function firstDays(i) {
     const phases = [...new Set(E.firstDays.map(f => f.phase))];
@@ -209,8 +210,9 @@
     return leaf("paper-text fit", i, '<div class="running-head">Part ' + s.part.numeral + " · " + esc(s.part.title) + '</div><div class="chapter-label" style="--tab:' + s.part.colour + '">Chapter ' + roman(s.chapter.no) + '<span class="mini-rule"></span>' + esc(s.chapter.title) + "</div>" +
       '<h1 class="' + (s.title.length > 18 ? "long-title" : "") + '">' + esc(s.title) + '</h1><p class="leaf-subtitle">' + esc(s.subtitle) + '</p><div class="ornament" aria-hidden="true"></div>' +
       '<div class="prose">' + s.paragraphs.map(p => "<p>" + esc(p) + "</p>").join("") + "</div>" +
-      '<aside class="field-note"><div class="note-head">' + icon("nib") + "Field note</div><p><strong>" + esc(s.noteTitle) + ".</strong> " + esc(s.note) + "</p></aside>" + folio(i), s.part);
+      '<aside class="field-note"><div class="note-head">' + icon("nib") + "Field note</div><p><strong>" + noteHeading(s) + "</strong> " + esc(s.note) + "</p></aside>" + folio(i), s.part);
   }
+  const noteHeading = s => esc(s.noteTitle) + (/[.!?]$/.test(s.noteTitle) ? "" : ".");
   const methodCard = m => '<div class="card method"><div class="card-head">' + icon("method") + esc(m.title || "Method") + "</div><ol>" + m.steps.map(t => "<li>" + esc(t) + "</li>").join("") + "</ol></div>";
   const ruleCard = r => '<div class="card rule"><div class="card-head">' + icon("rule") + 'Rule of thumb</div><div class="rule-row"><strong>' + esc(r.value) + "</strong><p>" + esc(r.text) + "</p></div></div>";
   const cautionCard = t => '<div class="card caution"><div class="card-head">' + icon("caution") + "Caution</div><p>" + esc(t) + "</p></div>";
@@ -225,26 +227,22 @@
   }
 
   /* ── Back matter ── */
-  const treeEdges = [["fire","clay"],["fire","food"],["fire","iron"],["fire","hearth"],["safewater","health"],["health","hearth"],["shelter","bridges"],["clay","bridges"],["clay","records"],
-      ["grain","records"],["grain","food"],["grain","wind"],["textiles","printing"],["iron","motion"],["iron","steam"],["records","printing"],["motion","water"],["motion","wind"],
-      ["motion","time"],["water","electricity"],["steam","electricity"],["printing","navigation"],["time","navigation"],["water","mill-community"],["records","mill-community"]];
+  const chapters = E.parts.flatMap(part => part.chapters);
+  const chapterById = new Map(chapters.map(ch => [ch.id, ch]));
+  const chapterLink = ch => goto(ch.page, esc(ch.title) + ' <small>p. ' + ch.page + '</small>');
+  function branches(ch) {
+    const next = (ch.leadsTo || []).map(id => chapterById.get(id));
+    const related = next.length ? next : chapters.filter(other => other.leadsTo?.includes(ch.id));
+    return '<div class="tree-branch"><div>' + chapterLink(ch) + '</div><span class="branch-direction" aria-label="' +
+      (next.length ? 'Leads to' : 'Builds on') + '">' + (next.length ? '→' : '←') + '</span><div class="branch-links">' +
+      related.map(chapterLink).join('') + '</div></div>';
+  }
   function tree(i, half) {
-    const cols = [85, 250, 415, 585, 750, 915], rows = [138, 236, 334, 432];
-    const at = { fire:[0,0], safewater:[0,1], shelter:[0,2], grain:[0,3], clay:[1,0], food:[1,1], health:[1,2], textiles:[1,3],
-      iron:[2,0], hearth:[2,1], bridges:[2,2], records:[2,3], motion:[3,0], printing:[3,3], water:[4,0], wind:[4,1], steam:[4,2], time:[4,3], electricity:[5,1], navigation:[5,3], "mill-community":[5,2] };
-    const chapters = Object.fromEntries(E.parts.flatMap(p => p.chapters).map(c => [c.id, c]));
-    const pos = id => [cols[at[id][0]], rows[at[id][1]]];
-    const edgeSvg = treeEdges.map(([a, b]) => { const [x1, y1] = pos(a), [x2, y2] = pos(b), sx = x1 + 66, ex = x2 - 70, mid = (sx + ex) / 2;
-      return '<path d="M' + sx + " " + y1 + " C" + mid + " " + y1 + " " + mid + " " + y2 + " " + ex + " " + y2 + '" class="t-edge"/><path d="M' + (ex - 7) + " " + (y2 - 4) + " L" + (ex + 1) + " " + y2 + " L" + (ex - 7) + " " + (y2 + 4) + '" class="t-head"/>'; }).join("");
-    const nodeSvg = Object.keys(at).map(id => { const c = chapters[id], [x, y] = pos(id), col = c.part.colour;
-      return '<g class="t-node" data-goto="' + c.page + '" tabindex="0" role="link" aria-label="' + esc(c.title) + ", page " + c.page + '"><rect x="' + (x - 66) + '" y="' + (y - 25) + '" width="132" height="50" rx="7" style="--tab:' + col + '"/>' +
-        '<text x="' + x + '" y="' + (y + 1) + '" class="t-title">' + esc(id === "mill-community" ? "The village mill" : c.title) + '</text><text x="' + x + '" y="' + (y + 17) + '" class="t-page">' + roman(c.no) + " · p. " + c.page + "</text></g>"; }).join("");
-    const heads = ["Beginnings", "Crafts", "Materials", "Machines", "Power", "Reach"].map((h, k) => '<text x="' + cols[k] + '" y="92" class="t-col">' + h + "</text>").join("");
-    const title = half ? '<text x="980" y="50" class="t-legend" text-anchor="end">Arrows lead from what you need</text><text x="980" y="70" class="t-legend" text-anchor="end">to what it makes possible.</text>'
-                       : '<text x="20" y="54" class="t-heading">The Tree of Making</text>';
-    const foot = half ? '<text x="980" y="510" class="t-legend" text-anchor="end">Select a chapter to turn to it.</text>' : '<text x="20" y="510" class="t-legend">Nothing here is made from nothing.</text>';
-    return leaf("paper-text tree-page", i, '<div class="running-head' + (half ? " right" : "") + '">' + (half ? "What depends on what" : "After the last chapter") + '</div><div class="tree-art"><svg viewBox="' + half * 500 + ' 0 500 530" preserveAspectRatio="xMidYMid meet" role="img" aria-label="The tree of making, a diagram of which chapters depend on which">' +
-      title + heads + '<g>' + edgeSvg + "</g>" + nodeSvg + foot + "</svg></div>" + folio(i));
+    const split = Math.ceil(chapters.length / 2);
+    const group = half ? chapters.slice(split) : chapters.slice(0, split);
+    return leaf("paper-text tree-page fit", i, '<div class="running-head">The Tree of Making</div><h1>' +
+      (half ? 'Power &amp; Knowledge' : 'Food &amp; Materials') + '</h1><p class="branch-key">→ leads to a related craft &nbsp; · &nbsp; ← draws on an earlier craft</p>' +
+      group.map(branches).join('') + folio(i));
   }
   function indexLeaf(i, k) {
     const items = indexEntries.slice(k * perIndexPage, (k + 1) * perIndexPage);
@@ -257,8 +255,8 @@
     return leaf("paper-text colophon fit", i, '<div class="running-head">Colophon</div><span class="col-emblem">' + emblem() + "</span><h1>Colophon</h1>" +
       "<p>Set in <em>Cormorant</em>, after the sixteenth-century types of Claude Garamond, with <em>DM Sans</em> for labels; both under the SIL Open Font Licence.</p>" +
       "<p>Historical plates are public domain, from Project Gutenberg, The Met’s Open Access collection, the Science History Institute, the Library of Congress and Wikimedia Commons. Full credits are in each spread’s reading view.</p>" +
-      "<p>Essays on mills, engines, bridges, clocks, crafts and records, and their drawings, come from the Illustrated Field Edition. The chapters on water, health, fire, food, lime, soap, iron, electricity and latitude are new.</p>" +
-      '<p class="warning"><strong>A field guide, not a teacher.</strong> Practise every method at small scale before relying on it, treat each caution as written in earnest, and seek skilled help whenever a life is at stake.</p>' + folio(i));
+      "<p>Essays on mills, engines, bridges, clocks, crafts and records, and their drawings, come from the Illustrated Field Edition. This edition adds household guidance, a guide to the first hundred days and a closing account of one imagined harvest.</p>" +
+      '<p class="warning"><strong>Working in the field.</strong> Read the whole spread before starting a task. Seek skilled help for medical emergencies and hazardous work.</p>' + folio(i));
   }
 
   /* ── Render the book ── */
@@ -266,26 +264,55 @@
   book.innerHTML = pages.map((p, i) => p.render(i)).join("");
 
   /* ── State ── */
-  const localKey = "kindling-reader-v2";
-  let saved = { page: 0, marks: [], sound: true };
-  try {
-    let disk = JSON.parse(localStorage.getItem(localKey));
-    if (!disk) {
-      disk = JSON.parse(localStorage.getItem("kindling-reader-v1"));
-      if (disk) {
-        const added = new Set(["shelter-night","mill-store","mill-maintenance","mill-apprentice"]);
-        const previousPages = pages.map((p, i) => added.has(p.meta.spread?.id) ? null : i).filter(i => i !== null);
-        disk.page = previousPages[disk.page];
-        if (Array.isArray(disk.marks)) disk.marks = disk.marks.map(n => previousPages[n]);
+  // Numeric references from the two published editions need their original pagination.
+  const legacyParts = {
+    needs: "safewater-0 safewater-1 safewater-2 health-0 health-1 health-2 fire-0 fire-1 fire-2 shelter-night architecture-0 architecture-1 architecture-2",
+    field: "grain-0 grain-r grain-1 grain-2 food-0 food-1",
+    making: "pottery-0 clay-1 clay-2 hearth-0 hearth-1 textiles-0 textiles-1 textiles-2 iron-0 iron-1 bridges-0 bridges-1 bridges-2",
+    power: "motion-0 motion-1 motion-2 water-0 water-1 water-2 wind-0 wind-2 steam-0 steam-1 steam-2 elec-0 elec-1",
+    knowledge: "records-0 records-1 records-2 printing-0 printing-1 printing-2 time-0 time-1 navigation-0 navigation-1 nav-lat navigation-2 mill-store mill-maintenance mill-apprentice"
+  };
+  function legacyKeys(version) {
+    const keys = "cover:0 endpaper:0 halftitle:0 frontis:0 title:0 howto:0 firstdays:0 contents:0 contents:1".split(" ");
+    for (const [part, list] of Object.entries(legacyParts)) {
+      keys.push("part:" + part + ":0", "part:" + part + ":1");
+      for (const id of list.split(" ")) {
+        if (version === 1 && (id === "shelter-night" || id.startsWith("mill-"))) continue;
+        keys.push("text:" + id, "plate:" + id);
       }
     }
-    if (disk && typeof disk === "object") {
-      if (Number.isInteger(disk.page) && disk.page >= 0 && disk.page <= endPage) saved.page = disk.page;
-      if (Array.isArray(disk.marks)) saved.marks = [...new Set(disk.marks.filter(n => Number.isInteger(n) && pages[n] && pages[n].meta.spread))];
+    return keys.concat("tree:0 tree:1 index:0 index:1 index:2 index:3 colophon:0 endpaper:1 cover:1".split(" "));
+  }
+  const occurrences = new Map();
+  const pageKeys = pages.map(({kind, meta}) => {
+    if (meta.spread) return kind + ":" + meta.spread.id;
+    const prefix = meta.part ? kind + ":" + meta.part.id : kind;
+    const n = occurrences.get(prefix) || 0;
+    occurrences.set(prefix, n + 1);
+    return prefix + ":" + n;
+  });
+  const localKey = "kindling-reader-v3";
+  const saved = {page: 0, marks: [], sound: true};
+  try {
+    for (const version of [3, 2, 1]) {
+      const disk = JSON.parse(localStorage.getItem("kindling-reader-v" + version));
+      if (!disk || typeof disk !== "object") continue;
+      const old = version < 3 ? legacyKeys(version) : null;
+      saved.page = Math.max(0, pageKeys.indexOf(old ? old[disk.page] : disk.place));
+      const ids = Array.isArray(disk.marks) ? disk.marks : [];
+      const marks = old ? ids.map(n => pages[pageKeys.indexOf(old[n])]?.meta.spread?.id) : ids;
+      saved.marks = [...new Set(marks)].filter(id => Object.hasOwn(byId, id)).map(id => byId[id].page);
       if (typeof disk.sound === "boolean") saved.sound = disk.sound;
+      break;
     }
   } catch {}
-  const persist = () => { try { localStorage.setItem(localKey, JSON.stringify(saved)); } catch {} };
+  const persist = () => {
+    try {
+      localStorage.setItem(localKey, JSON.stringify({
+        place: pageKeys[saved.page], marks: saved.marks.map(n => pages[n].meta.spread.id), sound: saved.sound
+      }));
+    } catch {}
+  };
   let reader = null, currentPage = saved.page, isSingle = false, loaded = false, measuredSize = "";
   const spreadStart = p => (p % 2 ? p : Math.max(1, p - 1));
   const spreadAt = p => pages[p] && pages[p].meta.spread;
@@ -545,12 +572,7 @@
     const page = pages[i];
     if (page.kind === "endpaper") return '<div class="endpaper endpaper-sample" role="img" aria-label="Gold flame and gear pattern on green cloth"></div>';
     if (page.kind === "tree") {
-      const chapters = E.parts.flatMap(p => p.chapters);
-      const chapterLink = c => goto(c.page, esc(c.title) + ' <small>p. ' + c.page + '</small>');
-      return '<p>Follow a craft to the chapters it makes possible.</p>' + chapters.map(c => {
-        const next = treeEdges.filter(([a]) => a === c.id).map(([,b]) => chapters.find(ch => ch.id === b));
-        return '<section class="reading-branch">' + chapterLink(c) + (next.length ? '<div>Leads to ' + next.map(chapterLink).join(' · ') + '</div>' : '') + '</section>';
-      }).join('');
+      return '<p>→ leads to a related craft. ← draws on an earlier craft.</p>' + chapters.map(branches).join('');
     }
     const template = document.createElement("template");
     template.innerHTML = page.render(i);
@@ -572,7 +594,7 @@
     } else {
     $("#reader-kicker").textContent = "Part " + s.part.numeral + " · Chapter " + roman(s.chapter.no) + " · " + s.chapter.title;
     $("#reading-copy").innerHTML = '<h2 id="reader-heading">' + esc(s.title) + '</h2><p class="reader-sub">' + esc(s.subtitle) + "</p>" +
-      s.paragraphs.map(p => "<p>" + esc(p) + "</p>").join("") + '<div class="reader-note"><strong>' + esc(s.noteTitle) + ".</strong> " + esc(s.note) + "</div>" +
+      s.paragraphs.map(p => "<p>" + esc(p) + "</p>").join("") + '<div class="reader-note"><strong>' + noteHeading(s) + "</strong> " + esc(s.note) + "</div>" +
       '<div class="reader-cards">' + cardsOf(s) + "</div>" + seeAlso(s) +
       "<h3>Sources</h3><ul>" + (s.sources || []).map(x => "<li>" + link(x.url, x.title) + "</li>").join("") + "</ul>" +
       "<h3>Plates</h3>" + s.plates.map(p => "<figure>" + art(p) + "<figcaption><strong>" + esc(p.title) + "</strong><br>" + esc(p.description || s.figureText) + "</figcaption>" +
@@ -588,7 +610,7 @@
     closeDialogs(); $("#reader-kicker").textContent = "About this edition";
     $("#reading-copy").innerHTML = '<h2 id="reader-heading">' + esc(E.title) + '</h2><p class="reader-sub">' + esc(E.subtitle) + "</p>" +
       "<p>" + E.parts.length + " parts · " + chapterNo + " chapters · " + spreads.length + " illustrated spreads · " + pageCount + " pages</p>" +
-      "<p>This volume reorganises and extends the Illustrated Field Edition. Its chapters now follow the order in which a community needs things, from safe water to electricity, and every spread pairs an explanation with practical guidance: a method, a rule of thumb, or a caution.</p>" +
+      "<p>This volume reorganises and extends the Illustrated Field Edition. Its chapters follow water, food, materials, power and knowledge into the life of a village mill. Household methods sit alongside historical studies and explanations of machines.</p>" +
       "<h3>Reading the book</h3><p>Drag or click either outer edge to turn a page, or use the arrow keys. Press <kbd>/</kbd> to search, <kbd>B</kbd> to bookmark a spread and <kbd>R</kbd> for this reading view, which collects each spread’s sources and plate credits. Page numbers on the contents, index, tree and “see also” notes can all be selected.</p>" +
       "<h3>Credits</h3><p>Historical plates are public domain; each is credited in the reading view of its spread. The frontispiece waterwheel was made with ImageGen for the field edition. Page turning uses " + link("https://github.com/Nodlik/StPageFlip", "StPageFlip") + " (MIT licence).</p>" +
       '<p class="warning">This is a field guide, not a substitute for training. Test methods at small scale, and get skilled help when lives are at stake.</p>';

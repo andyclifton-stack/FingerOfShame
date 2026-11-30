@@ -83,7 +83,7 @@ window.DRAWINGS = (() => {
       label(105,132,"Living layer","end") + leader("M108 128 L131 117") +
       label(102,177,"Fine sand","end") + leader("M105 173 H130") +
       label(102,232,"Gravel","end") + leader("M106 228 H124") +
-      label(313,161,"To further") + label(313,180,"treatment") + leader("M319 187 V202") +
+      label(313,154,"To further") + label(313,181,"treatment") + leader("M319 187 V202") +
       note(200,286,"one stage in a monitored waterworks"));
   }
 
@@ -96,13 +96,13 @@ window.DRAWINGS = (() => {
       line(174, 72, 176, 104, ink, 1.4) + line(190, 72, 192, 102, ink, 1.4) +
       path("M156 112 Q150 160 166 192 L206 192 Q224 160 214 112 Q200 100 184 102 Q166 102 156 112 Z", ink, 2, "#e7ded0") +
       path("M214 116 Q232 112 236 122", ink, 1.6) +
-      path("M210 172 Q228 200 232 246", waterDeep, 2, "none", 'stroke-dasharray="1 5"') + rep(3, i => ellipse(232 + i * 2, 214 + i * 14, 2, 3.4, waterDeep, 1, water)) +
+      path("M236 122 Q242 181 232 246", waterDeep, 2, "none", 'stroke-dasharray="1 5"') + rep(3, i => ellipse(232 + i * 2, 214 + i * 14, 2, 3.4, waterDeep, 1, water)) +
       ellipse(236, 266, 30, 7, light, 1.2, "#d9cdb2") + stipple(210, 261, 52, 9, 20, ink, 4) +
       line(162, 130, 128, 252, ink, 1.4) + line(98, 262, 160, 252, "#6b4f36", 4) + dot(98, 262, ink, 3) +
       line(268, 72, 268, 136, ink, 1.2) + rect(257, 136, 22, 15, ink, 1.4, wash, 3) +
       label(110, 136, "Jug", "end") + leader("M114 132 L152 132") +
       label(268, 172, "Soap", "middle") + label(150, 294, "Foot pedal", "middle") + leader("M140 280 L128 262") +
-      label(108, 206, "Cord", "end") + leader("M112 202 L140 204") +
+      label(66, 206, "Cord", "end") + leader("M69 202 L139 204") +
       label(318, 294, "Drainage stones", "middle", ink, 15) + leader("M300 282 L262 268"));
   }
   {
@@ -191,7 +191,7 @@ window.DRAWINGS = (() => {
       note(195,280,"cool the fruit before it goes in the jar"));
   }
   {
-    add("food-1", "A Fermenting Crock", "A food-safe weight and plate keep the shredded cabbage under brine in this section drawing. The complete tested recipe specifies the salt, temperature and storage conditions.",
+    add("food-1", "A Fermenting Crock", "A plate spreads the weight over the shredded cabbage. The upper brine line lies above the shreds throughout fermentation.",
       path("M108 70 L292 70 Q306 170 286 262 L114 262 Q94 170 108 70 Z", ink, 2.6, "#efe6d1") +
       path("M106 118 L294 118 Q302 190 285 258 L115 258 Q98 190 106 118 Z", "none", 0, water) +
       rep(46, i => { const x = 122 + (i * 37) % 156, y = 152 + Math.floor(i / 8) * 17 + (i % 3) * 3; return path(`M${x} ${y} q8 -5 16 0 q6 4 12 0`, "#77845a", 1.6); }) +
@@ -203,7 +203,7 @@ window.DRAWINGS = (() => {
       label(352, 108, "Weight", "middle") + leader("M334 106 L232 118") +
       label(352, 142, "Plate", "middle") + leader("M334 140 L272 140") +
       label(64, 122, "Brine", "middle") + leader("M80 120 L106 120") +
-      label(56, 206, "Cabbage", "middle") + label(56, 222, "and salt", "middle") + leader("M84 210 L118 210") +
+      label(53, 199, "Cabbage", "middle") + label(53, 224, "and salt", "middle") + leader("M84 210 L118 210") +
       note(200, 296, "keep cabbage submerged as the recipe directs"));
   }
 
@@ -298,20 +298,12 @@ window.DRAWINGS = (() => {
       label(350, 254, "Slag", "middle", "#a5562a", 16) + label(90, 70, "Clay shaft", "middle", ink, 16) + leader("M112 76 L142 96"));
   }
   {
-    const rows = [
-      ["Pale straw", "220", "Scrapers, edge tools for metal", "#e9d590"],
-      ["Dark straw", "240", "Drills, punches", "#cfa857"],
-      ["Brown", "255", "Wood chisels, axes", "#a06b38"],
-      ["Purple", "275", "Cold chisels, knives", "#6c4874"],
-      ["Blue", "300", "Springs, saws", "#3c5a8c"]
-    ];
-    add("iron-1", "Temper Colours", "As hardened, polished steel is reheated, an oxide film passes through straw, brown, purple and blue. Each colour marks an approximate temperature suited to particular tools.",
-      label(22, 32, "Colour", "start", light, 14, 'font-style="italic"') + label(238, 32, "°C", "middle", light, 14, 'font-style="italic"') + label(266, 32, "Typical use", "start", light, 14, 'font-style="italic"') +
-      rows.map(([n, t, u, c], i) => { const y = 44 + i * 46;
-        return `<defs><linearGradient id="tc${i}" x1="0" x2="1"><stop offset="0" stop-color="${c}" stop-opacity=".75"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".85"/></linearGradient></defs>` +
-          rect(22, y, 84, 36, ink, 1.2, `url(#tc${i})`, 3) + label(116, y + 24, n, "start", ink, 18) + label(238, y + 24, t, "middle", ochre, 18) +
-          label(266, y + 17, u.split(", ")[0] + (u.includes(", ") ? "," : ""), "start", ink, 15) + (u.includes(", ") ? label(266, y + 33, u.split(", ").slice(1).join(", "), "start", ink, 15) : ""); }).join("") +
-      note(200, 298, "approximate; on clean, bright steel"));
+    add("iron-1", "Two Specimens from the Bench", "Identical outlines conceal different treatment histories. The labels record the comparison an engineer would make before testing the samples.",
+      rect(48,80,123,42,ink,1.6,"#b9bab1",3) + rect(225,80,123,42,ink,1.6,"#b9bab1",3) +
+      rep(5,i=>line(58+i*7,85,51+i*7,93,light,.8)) + rep(5,i=>line(235+i*7,85,228+i*7,93,light,.8)) +
+      label(109,158,"As quenched","middle",ink,17) + label(287,158,"After tempering","middle",ink,17) +
+      line(42,186,358,186,light,1) + label(200,215,"Compare pieces of the same grade.","middle",ink,16) +
+      note(200,251,"Surface appearance alone cannot give a test result."));
   }
 
   /* ── Electricity ── */
@@ -348,7 +340,7 @@ window.DRAWINGS = (() => {
   {
     const star = (x, y, s = 1, c = ink) => path(`M${x} ${y - 6 * s} L${x + 1.6 * s} ${y - 1.6 * s} L${x + 6 * s} ${y} L${x + 1.6 * s} ${y + 1.6 * s} L${x} ${y + 6 * s} L${x - 1.6 * s} ${y + 1.6 * s} L${x - 6 * s} ${y} L${x - 1.6 * s} ${y - 1.6 * s} Z`, c, .8, c);
     const dipper = [[270, 250], [284, 238], [300, 233], [314, 222], [336, 230], [342, 204], [320, 197]];
-    add("nav-lat", "Latitude From Polaris", "The angle between the horizon and the Pole Star equals the observer’s latitude in the northern hemisphere. An inset shows how the two pointer stars of the Plough lead to Polaris.",
+    add("nav-lat", "Latitude From Polaris", "The angle between the horizon and the Pole Star approximates the observer’s latitude in the northern hemisphere. An inset shows how the two pointer stars of the Plough lead to Polaris.",
       ground(14, 240, 250) + path("M48 250 l-4 -22 l4 -12 l4 12 z", ink, 1.4, wash) + circle(48, 210, 5, ink, 1.4, wash) +
       line(48, 212, 214, 70, ochre, 1.6, 'stroke-dasharray="5 5"') + star(222, 62, 1.8) + label(222, 40, "Polaris") +
       path("M118 250 A70 70 0 0 0 102 204", ochre, 2) + label(132, 222, "altitude", "start", ochre, 16) + label(132, 238, "= latitude", "start", ochre, 16) +
@@ -360,5 +352,67 @@ window.DRAWINGS = (() => {
       label(318, 284, "The Plough", "middle", ink, 16) + label(348, 226, "pointers", "start", ochre, 14));
   }
 
+  {
+    add("shelter-night", "Above the Runoff", "A sloping tarpaulin sheds rain onto level ground beside the bed. A dry pad separates the sleeper from the ground. Water gathers in the hollow below.",
+      path("M12 153 Q85 167 136 199 Q155 213 179 197 Q211 178 244 174 H384", "#514432", 2) +
+      path("M137 200 Q160 207 180 197 Q161 216 137 200 Z", waterDeep, 1, water) +
+      path("M228 174 L234 90 M309 174 L314 91", ink, 3) +
+      path("M234 91 L314 91 L359 150 L272 147 Z", ink, 1.6, pale) +
+      line(234,91,204,174,ochre,1.3) + line(359,150,374,174,ochre,1.3) +
+      rect(245,166,64,6,ink,1.1,wash,2) +
+      leader("M249 160 L224 139 H167") + label(164,141,"Dry bed","end",ink,16) +
+      leader("M294 110 L297 71 H325") + label(323,61,"Tarpaulin","middle",ink,17) +
+      arrow(53,151,99,169,ochre,1.5) + leader("M153 207 L135 235 H61") +
+      label(89,255,"Runoff collects","middle",ink,16) + label(296,213,"Level ground","middle",ink,16));
+  }
+
   return d;
+})();
+
+// Plates for the closing mill sequence.
+(() => {
+  const ink = "#514432", rust = "#a36336", paper = "#efe3c9", light = "#b5a388";
+  const path = (d, fill = "none", stroke = ink, width = 1.6, extra = "") =>
+    `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
+  const rect = (x,y,w,h,fill,stroke=ink,width=1.4) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${stroke}" stroke-width="${width}"/>`;
+  const text = (x,y,content,size=15,anchor="middle",colour=ink,style="") =>
+    `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="Cormorant, Georgia, serif" font-size="${size}" font-weight="600" fill="${colour}" ${style}>${content}</text>`;
+  const repeated = (n, make) => Array.from({length:n}, (_,i)=>make(i)).join("");
+  function drawing(id, title, description, contents) {
+    window.DRAWINGS[id] = { title, description, svg:
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 310" role="img" aria-label="${title}"><title>${title}</title><g stroke-linecap="round" stroke-linejoin="round">${contents}</g></svg>` };
+  }
+  drawing("mill-store", "The Storekeeper’s Card", "Milling wheat has its own running balance. Seed retained for planting belongs on another card.",
+    path("M47 59 L351 49 L357 251 L56 259 Z",paper,light,1)+
+    rect(43,52,306,197,paper,ink,1.6)+rect(50,59,292,183,"none",light,.8)+
+    text(196,87,"MILLING WHEAT",19,"middle",ink,'letter-spacing="2"')+
+    path("M60 99 H331 M59 131 H330 M59 164 H330 M59 196 H330 M194 104 V227 M261 104 V227","none",light,1)+
+    text(66,121,"Entry",15,"start")+text(225,121,"Change",15)+text(298,121,"Balance",15)+
+    text(66,153,"Opening stock",16,"start")+text(227,153,"—",15)+text(298,153,"120 kg",17)+
+    text(66,185,"Ticket 18 · in",16,"start")+text(227,185,"+ 60",17,"middle",rust)+text(298,185,"180 kg",17)+
+    text(66,218,"Ticket 19 · out",16,"start")+text(227,218,"− 25",17,"middle",rust)+text(298,218,"155 kg",17)+
+    text(198,285,"155 kg should remain in store.",16,"middle",ink,'font-style="italic"'));
+
+  drawing("mill-maintenance", "The Mill Book", "A dated entry carries the fault, the repair and the next inspection from one shift to the next.",
+    path("M48 73 Q120 55 199 74 Q278 55 353 70 L353 233 Q275 217 199 237 Q130 220 48 239 Z",paper,ink,1.7)+
+    path("M48 239 Q131 225 199 242 Q278 225 354 238 M199 75 V235","none",ink,1.1)+
+    text(121,107,"15 SEPTEMBER",15,"middle",ink,'letter-spacing="1.1"')+
+    text(273,107,"16 SEPTEMBER",15,"middle",ink,'letter-spacing="1.1"')+
+    path("M64 118 Q119 109 181 119 M216 119 Q268 110 337 117","none",light,1)+
+    text(64,147,"Guard loose",15,"start")+text(64,171,"Mill stopped",15,"start",rust)+text(64,196,"Kit reports",15,"start")+
+    text(213,147,"Guard repaired",15,"start")+text(213,171,"Cleared to run",15,"start")+text(213,196,"Check 23 Sept.",15,"start",rust)+
+    text(200,275,"Next inspection due in one week.",16,"middle",ink,'font-style="italic"'));
+
+  const sack=(x,y,k,full)=>`<g transform="translate(${x} ${y}) scale(${k})">`+
+    path(full?"M-11 1 L-15 -12 L-3 -9 L5 -13 L12 -8 L8 1 C11 18 34 34 31 65 Q29 80 0 78 Q-30 81 -33 66 C-35 40 -14 20 -11 1 Z":"M-11 0 L-15 -10 L-2 -8 L9 -11 L10 -4 L8 2 Q12 14 14 31 L22 70 Q1 77 -24 73 L-15 32 Q-13 13 -11 0 Z",paper,ink,1.6)+
+    path("M-12 0 Q-2 3 9 0 M-10 3 Q1 5 10 2","none",rust,1.8)+
+    path(full?"M-10 12 Q-6 20 -15 38 M8 14 Q3 20 9 32 M-27 63 Q-17 68 -2 65 M7 66 Q20 67 25 61":"M-6 11 Q0 31 -6 65 M6 15 Q10 33 9 58 M-17 68 Q-4 65 11 69","none",light,1.1)+"</g>";
+  drawing("mill-apprentice", "Weighing the Grain", "Gross weight includes the sack. Its empty weight, the tare, is subtracted to give the net grain weight.",
+    sack(89,85,1.12,true)+sack(225,94,.99,false)+
+    text(89,201,"Full sack",17)+text(225,201,"Empty sack",17)+
+    path("M50 216 H350","none",light,.9)+text(88,246,"27 kg",27)+
+    text(151,246,"−",25,"middle",rust)+text(222,246,"2 kg",27)+text(279,246,"=",24,"middle",rust)+text(335,246,"25 kg",27)+
+    text(88,268,"gross",16)+text(222,268,"tare",16)+text(335,268,"net",16));
+
 })();

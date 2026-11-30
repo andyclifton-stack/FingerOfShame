@@ -7,7 +7,7 @@ window.EDITION = (() => {
 
   return {
     title: "Kindling",
-    subtitle: "An Illustrated Field Guide to Rebuilding Civilization",
+    subtitle: "An Illustrated Field Guide to the Skills That Sustain a Community",
     parts: [
       /* ───────────────────────── PART I ───────────────────────── */
       {
@@ -16,22 +16,24 @@ window.EDITION = (() => {
         intro: "A water pail, a bar of soap and a sound roof carry a household through its ordinary days. When supplies fail, the same objects show how much care those routines require. These chapters follow water from its source, trace how people learned to interrupt disease, and look inside the hearth and the shelter built around it.",
         chapters: [
           {
-            id: "safewater", title: "Safe Water", spreads: [
+            id: "safewater", title: "Safe Water", leadsTo: ["health"], spreads: [
               {
                 id: "safewater-0",
                 title: "Choosing a Source",
                 subtitle: "What a hillside can and cannot tell you",
                 paragraphs: [
                   "A roof can collect bird droppings as readily as rain. Floodwater can carry sewage into a well, and a clear stream can carry germs from animals farther upstream. Walking the catchment reveals ways contamination could travel. It takes an appropriate test to discover what actually reached the water.",
-                  "During a supply disruption, check the notice from the water supplier or health authority. Use sealed bottled water or the drinking water they provide. Suspected fuel, toxic chemicals or radioactive material call for a different safe supply. Boiling cannot make that water drinkable."
+                  "During a supply disruption, check any notice from the water supplier or health authority. Use sealed bottled water or the drinking water they provide. Suspected fuel, toxic chemicals or radioactive material call for a different safe supply. Boiling cannot make that water drinkable."
                 ],
                 noteTitle: "A Well After Flooding",
                 note: "Use another drinking supply while the well is inspected, treated as needed and tested.",
                 plates: ["study:sw-0"],
-                see: ["health-1"],
+                connection: "Without fuel, sunlight can reduce germs in clear water. Let sediment settle or strain it out. Fill clean, clear plastic drinks bottles (up to 2 litres), lay them sideways in direct sun for 6 hours in sunny weather or 2 consecutive days if cloudy. Use another source for chemical contamination.",
+                see: ["safewater-1", "health-1"],
                 sources: [
                   {"title":"CDC · Making water safe in an emergency","url":"https://www.cdc.gov/water-emergency/about/"},
                   {"title":"CDC · Drinking water advisories","url":"https://www.cdc.gov/water-emergency/about/drinking-water-advisories-an-overview.html"},
+                  { title: "CDC · Solar disinfection for travellers", url: "https://wwwnc.cdc.gov/travel/page/water-disinfection/" },
                   {"title":"CDC · Collecting rainwater","url":"https://www.cdc.gov/drinking-water/about/collecting-rainwater-and-your-health-an-overview.html"},
                   {"title":"CDC · Treating well water","url":"https://www.cdc.gov/drinking-water/safety/guidelines-for-treating-well-water.html"}
                 ]
@@ -41,7 +43,7 @@ window.EDITION = (() => {
                 title: "Boiling Water",
                 subtitle: "Emergency treatment when the hazard is germs",
                 paragraphs: [
-                  "When authorities issue a boil-water notice, use bottled water if available. Otherwise, let cloudy water settle and draw off the clearer part, or strain it through a clean cloth. Bring the clear water to a full rolling boil and time it from the moment large bubbles break continuously across the surface.",
+                  "When authorities issue a boil-water notice, use bottled water if available. If germs are the concern and a safe supply is unavailable, let cloudy water settle and draw off the clearer part, or strain it through a clean cloth. Bring the clear water to a full rolling boil and time it from the moment large bubbles break continuously across the surface.",
                   "CDC emergency guidance gives one minute at a rolling boil, extended to three minutes above 6,500 feet (about 1,980 metres). Follow the local notice. Cool the water safely, then store it in a clean, sanitised container with a tight cover. Pour from the container to avoid dipping hands or cups into it."
                 ],
                 noteTitle: "Read the Notice",
@@ -73,21 +75,26 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "health", title: "Keeping Well", spreads: [
+            id: "health", title: "Keeping Well", leadsTo: ["hearth"], spreads: [
               {
                 id: "health-0",
                 title: "Wash Your Hands",
                 subtitle: "A doctor who counted deaths",
                 paragraphs: [
                   "In the 1840s Ignaz Semmelweis compared deaths in two maternity clinics in Vienna. Doctors and students in one clinic also worked in the dissection room. After he introduced hand cleansing with chlorinated lime in 1847, deaths there fell. The substance belongs to the history of the hospital.",
-                  "At home, ordinary soap and clean running water serve a different setting. Wet hands, lather the backs, palms, spaces between fingers and under nails, then scrub for at least twenty seconds. Rinse and dry with a clean towel or air. A jug that pours a stream can serve where piped water is unavailable."
+                  "At home, ordinary soap and clean running water serve a different setting. Wet hands, lather the backs, palms, spaces between fingers and under nails, then scrub for at least twenty seconds. Rinse and dry with a clean towel or air. Where there is no tap, a foot pedal can tip a jug while both hands are being washed."
                 ],
                 noteTitle: "When to Wash",
                 note: "Wash after using the toilet or changing a nappy and before preparing food or eating.",
                 plates: ["study:health-0"],
-                rule: {"value":"20 s","text":"Scrub every surface with soap before rinsing."},
+                method: { title: "Set up a tippy tap", steps: [
+                  "Rest a crossbar on two firm uprights. Hang a clean handled jug so it can pivot. Pierce small outlet holes near the top.",
+                  "Tie a cord from the neck to a foot stick. Press to pour, release to stop. Hang soap within reach.",
+                  "Fill with clean water and put gravel below the stream to drain the washing place."
+                ] },
                 see: ["hearth-1"],
                 sources: [
+                  { title: "UNICEF · Build a tippy tap", url: "https://www.unicef.org/southafrica/media/7361/file/ZAF-how-to-stay-healthy-safe-after-flood-2022-EN.pdf" },
                   {"title":"WHO · Semmelweis and the Vienna maternity clinics","url":"https://iris.who.int/bitstream/handle/10665/329865/whoseajphv1n4p477.pdf?sequence=1"},
                   {"title":"CDC · About handwashing","url":"https://www.cdc.gov/clean-hands/about/"},
                   {"title":"CDC · Personal hygiene during an emergency","url":"https://www.cdc.gov/water-emergency/safety/guidelines-for-personal-hygiene-during-an-emergency.html"}
@@ -104,8 +111,14 @@ window.EDITION = (() => {
                 noteTitle: "A Useful Clue",
                 note: "Ask where people actually filled their buckets. The nearest pump on a map may not be the one a family used.",
                 plates: ["study:health-1"],
+                method: { title: "If the toilet cannot be used", steps: [
+                  "Set out a sturdy, watertight bucket with a close-fitting lid. Line it with a strong bag if available.",
+                  "Cover waste with dry sawdust or shredded paper. Replace the lid after every use and wash hands with soap and water.",
+                  "Contain the waste in a larger lidded bin for local collection or disposal instructions. Keep it away from water supplies."
+                ] },
                 see: ["safewater-0","health-0"],
                 sources: [
+                  {title:"New Zealand National Emergency Management Agency · Emergency toilets",url:"https://www.civildefence.govt.nz/guidance-training/consistent-messages/readiness/have-emergency-supplies"},
                   {"title":"John Snow · Broad Street investigation, 1855, via UCLA","url":"https://epi-snow.ph.ucla.edu/Stream2_BSPoutbreak_d.html"},
                   {"title":"WHO · On-site sanitation and groundwater","url":"https://www.who.int/docs/default-source/wash-documents/sanitation/sanitation-system-fact-sheets/fact-sheet-1---dry-or-flush-toilet-with-onsite-disposal.pdf"}
                 ]
@@ -115,16 +128,21 @@ window.EDITION = (() => {
                 title: "Oral Rehydration",
                 subtitle: "Replacing water and salts lost in diarrhoea",
                 paragraphs: [
-                  "Diarrhoea can carry water and salts out of the body much faster than ordinary drinking replaces them. An oral rehydration solution provides glucose and electrolytes in measured proportions. A pharmacy sachet packages those ingredients together. Read the directions on that particular sachet before measuring the water.",
+                  "Diarrhoea can carry water and salts out of the body much faster than ordinary drinking replaces them. An oral rehydration solution provides glucose and electrolytes in measured proportions. A sachet supplies the ingredients in a measured dose. The amount of water varies between products.",
                   "Empty the whole sachet into exactly the quantity of safe water specified. Add nothing else. Offer small, frequent sips to someone awake and able to swallow. Continue breastfeeding. Follow the product’s storage and discard instructions. A person with severe dehydration may need urgent treatment with fluids given into a vein."
                 ],
                 noteTitle: "Get Help",
                 note: "Seek urgent care for blood in the stool, inability to keep fluid down or signs of dehydration in a young child. Confusion or difficulty waking is an emergency.",
                 plates: ["study:health-2"],
-                rule: {"value":"1 sachet","text":"Use the exact water volume printed on that pack. Sachets can make different volumes."},
+                method: { title: "If sachets are unavailable", steps: [
+                  "For suspected cholera, WHO gives a household drink while seeking urgent care. Measure 1 litre of safe drinking water.",
+                  "Stir in 6 level measuring teaspoons of sugar and half a level measuring teaspoon of salt. Measure accurately.",
+                  "Offer frequent small sips if the person is alert and can swallow. Seek care promptly. Continue breastfeeding."
+                ] },
                 see: ["safewater-0"],
                 sources: [
                   {"title":"World Health Organization · Cholera outbreaks and rehydration","url":"https://www.who.int/news-room/questions-and-answers/item/cholera-outbreaks"},
+                  {title:"WHO · Household rehydration measurements, Annex 12",url:"https://iris.who.int/bitstream/handle/10665/43252/924159330X.pdf?sequence=1"},
                   {"title":"Dioralyte Relief · UK product instructions for a 200 ml sachet","url":"https://www.medicines.org.uk/emc/product/274/smpc"},
                   {"title":"NHS · Diarrhoea and vomiting","url":"https://www.nhs.uk/symptoms/diarrhoea-and-vomiting/"}
                 ]
@@ -132,7 +150,7 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "fire", title: "Fire", spreads: [
+            id: "fire", title: "Fire", leadsTo: ["clay", "iron", "hearth"], spreads: [
               {
                 id: "fire-0", title: "Feeding a Flame", subtitle: "Heat, fuel and air in the right order",
                 paragraphs: [
@@ -142,12 +160,12 @@ window.EDITION = (() => {
                 noteTitle: "Pencil, Thumb, Wrist", note: "Gather three piles before you strike a spark: pencil-thin sticks, thumb-thick sticks and wrist-thick wood.",
                 plates: ["study:fire-0"],
                 method: { title: "Laying a fire", steps: [
-                  "Clear a patch to bare earth and ring it with stones.",
+                  "Use a designated fire ring where fires are permitted. Keep water beside it.",
                   "Make a loose nest of tinder at the centre.",
                   "Lean kindling round it in a cone, with a gap facing the wind.",
-                  "Light the tinder through the gap; feed thicker wood slowly."
+                  "Add thicker wood gradually. Stay with the fire. Drown and stir the ashes until cold before leaving."
                 ] },
-                sources: [wiki("Fire_triangle"), wiki("Tinder")]
+                sources: [{title:"National Park Service · Campfires", url:"https://www.nps.gov/articles/campfires.htm"}, wiki("Fire_triangle"), wiki("Tinder")]
               },
               {
                 id: "fire-1", title: "The Bow Drill", subtitle: "Fire from friction",
@@ -161,14 +179,14 @@ window.EDITION = (() => {
                   "Carve a straight spindle as thick as your thumb.",
                   "Drill a starter pit near the board’s edge; cut a V-notch into it.",
                   "Bow with long, even strokes, pressing down, until smoke pours.",
-                  "Ten more strokes, then lift the ember out on a leaf."
+                  "Look for an ember that continues to glow after the spindle stops."
                 ] },
-                sources: [wiki("Bow_drill"), wiki("Fire_drill")]
+                sources: [{"title": "University of Colorado Museum of Natural History · Fire starting", "url": "https://www.colorado.edu/cumuseum/programs/schools-and-groups/colorado-archaeology-classroom/fire-starting"}, wiki("Bow_drill"), wiki("Fire_drill")]
               },
               {
                 id: "fire-2", title: "Making Charcoal", subtitle: "Wood with the smoke cooked out",
                 paragraphs: [
-                  "Heat wood while starving it of air and it does not burn away. Its water and volatile substances are driven off as smoke, leaving a black, light, brittle fuel that is mostly carbon. Charcoal burns hotter and cleaner than the wood it came from, and for thousands of years it was the only fuel able to smelt metal.",
+                  "Heat wood while starving it of air and it does not burn away. Its water and volatile substances are driven off as smoke, leaving a black, light, brittle fuel that is mostly carbon. At Hopewell Furnace in Pennsylvania the ironworks kept a charcoal shed, and colliers tended the wooded slopes that supplied it.",
                   "Colliers stacked cut wood into a dome round a central flue, covered it with turf and earth, and lit it down the flue. For days they tended the mound, opening and closing small vents to keep the burn slow. The smoke told the story: thick and white while water left the wood, thin and bluish near the end."
                 ],
                 noteTitle: "Yield", note: "Expect only a small fraction of the wood’s weight back as charcoal. It is slow work that rewards patience.",
@@ -176,12 +194,31 @@ window.EDITION = (() => {
                 rule: { value: "Blue", text: "White smoke: the wood is still drying. Thin blue smoke: the charring is nearly done." },
                 caution: "Burning charcoal gives off carbon monoxide. Never use it in a closed room or shelter.",
                 see: ["iron-0"],
-                sources: [wiki("Charcoal"), wiki("Charcoal_burner")]
+                sources: [{title:"Hopewell Furnace · Charcoal",url:"https://home.nps.gov/hofu/learn/historyculture/charcoal.htm"},{title:"CDC · Carbon monoxide and charcoal",url:"https://www.cdc.gov/natural-disasters/psa-toolkit/avoiding-carbon-monoxide-poisoning.html"}, wiki("Charcoal"), wiki("Charcoal_burner")]
               }
             ]
           },
           {
-            id: "shelter", title: "Shelter", spreads: [
+            id: "shelter", title: "Shelter", leadsTo: ["bridges"], spreads: [
+              {
+                id: "shelter-night",
+                title: "A Dry First Night",
+                subtitle: "A dry roof and a layer beneath you",
+                paragraphs: [
+                  "Set your pack down and walk a little before unpacking. Look above for dead limbs and underfoot for hollows that collect rain. Avoid stream channels, ravines and exposed crests. A level patch of durable ground with some shelter from the wind makes a better sleeping place than the smooth sand at the river’s edge.",
+                  "With a rope and a tarpaulin you can make a sloping roof. Secure the high edge first, then peg the low edge so rain drains away from the bed. A roof keeps rain off your shoulders. A dry insulating layer underneath, such as a foam mat, limits the heat you lose to the ground. Choose warmer shelter if the weather demands it."
+                ],
+                noteTitle: "Read the rain",
+                note: "Stand at the sleeping place and look uphill. A shallow groove in bare soil can show where runoff crossed the site last time.",
+                plates: ["study:shelter-night"],
+                caution: "Cook outside, well clear of the sleeping place. Keep flames away from the cover.",
+                terms: ["tarpaulin", "runoff"],
+                sources: [
+                  { title: "National Park Service · Emergency shelters", url: "https://home.nps.gov/subjects/camping/before-the-trip.htm" },
+                  { title: "U.S. National Park Service · Finding and Setting Up a Campsite", url: "https://www.nps.gov/subjects/camping/finding-and-setting-up-a-campsite.htm" },
+                  { title: "U.S. National Park Service · What to Bring", url: "https://www.nps.gov/subjects/camping/what-to-bring.htm" }
+                ]
+              },
               {
                 ref: "architecture-0",
                 plates: ["archive:timber-house", "study:architecture-0"],
@@ -214,12 +251,13 @@ window.EDITION = (() => {
       {
         id: "field", numeral: "II", word: "Two", title: "The Field", colour: "#6f6d34",
         plate: "archive:grain",
-        intro: "Farming turned wandering bands into villages and villages into cities. Its secret is surplus: more food than the farmer eats, kept safely through the winter and sown again in spring. This part follows grain from the seed to the millstones, shows how a rotation of crops feeds the soil, and explains the oldest ways of making a harvest last.",
+        intro: "At harvest, one sack goes to the mill and another is put aside for sowing. Follow the grain from seed to stone, then into a store that must last through winter. An orchard tray and a cabbage crock show two other ways households keep part of a harvest.",
         chapters: [
           {
-            id: "grain", title: "Field & Grain", spreads: [
+            id: "grain", title: "Field & Grain", leadsTo: ["records", "food", "wind", "mill-community"], spreads: [
               {
                 ref: "grain-0",
+                additionalSources: [{title:"University of Minnesota Extension · Saving seed",url:"https://extension.umn.edu/garden-and-home/yard-and-garden/gardening-minnesota/saving-vegetable-seeds"}],
                 plates: ["archive:seed-drill", "study:grain-0"],
                 method: { title: "Saving seed", steps: [
                   "Keep seed from the healthiest plants, not the leftovers.",
@@ -238,7 +276,7 @@ window.EDITION = (() => {
                 plates: ["study:grain-r"],
                 rule: { value: "4 × 4", text: "Four fields, four crops. Each field moves one step round the cycle every year." },
                 terms: ["legume", "nitrogen", "clover", "rotation"],
-                sources: [wiki("Norfolk_four-course_system"), wiki("Root_nodule"), wiki("Crop_rotation")]
+                sources: [{"title": "Rothamsted Research · The Agdell four-course rotations", "url": "https://www.era.rothamsted.ac.uk/eradoc/article/Guide1967-25-26"}, wiki("Norfolk_four-course_system"), wiki("Root_nodule"), wiki("Crop_rotation")]
               },
               {
                 ref: "grain-1",
@@ -252,8 +290,9 @@ window.EDITION = (() => {
               },
               {
                 ref: "grain-2",
+                additionalSources: [{title:"HSE · Dust in the food industry", url:"https://www.hse.gov.uk/food/safety-hazards/dustexplosion.htm"}],
                 plates: ["study:grain-2", "archive:millstones", "study:wind-1"],
-                caution: "Fine flour dust hanging in the air near a flame can explode. Keep mill floors swept.",
+                caution: "Airborne flour dust can ignite. Dry sweeping raises dust. Use equipment rated for the dust hazard and keep ignition sources away.",
                 terms: ["millstone", "bedstone", "runner", "dress"]
               }
             ]
@@ -271,11 +310,17 @@ window.EDITION = (() => {
                 noteTitle: "Conditioning Fruit",
                 note: "Loosely fill and seal jars of cooled fruit for 7–10 days. Shake daily. If condensation appears, dry the fruit further and recheck. Discard mouldy fruit.",
                 plates: ["study:food-0"],
-                connection: "Pack conditioned fruit in clean airtight containers, label the date and keep it cool, dry and dark.",
+                method: { title: "Sun drying for fruit", steps: [
+                  "Choose several hot, dry, breezy days, at least 85 °F (29 °C), ideally below 60% humidity. Lay rings on raised food-safe mesh and screen them from insects.",
+                  "Shelter trays every night. Once dry, spread fruit in a single layer in a preheated 160 °F (71 °C) oven for 30 minutes to kill insect eggs.",
+                  "Cool, then follow the conditioning check in the field note. Pack airtight and store in a cool, dry, dark place."
+                ] },
                 sources: [
+                  { title: "NCHFP · Sun drying fruit", url: "https://nchfp.uga.edu/how/dry/drying-general/sun-drying/" },
+                  { title: "University of Georgia Extension · Drying fruit and treating for insects", url: "https://nchfp.uga.edu/papers/UGA_Publications/uga_dry_fruit.pdf" },
                   {"title":"University of Illinois Extension · Preserving apples","url":"https://extension.illinois.edu/food-preservation/apples"},
                   {"title":"University of Illinois Extension · Apple-drying instructions","url":"https://extension.illinois.edu/sites/default/files/fill_your_pantry_preserving_apples_handout_questions.pdf"},
-                  {"title":"National Center for Home Food Preservation · Dried fruit storage","url":"https://nchfp.uga.edu/how/dry/general-information-drying/packaging-and-storing-dried-foods/"}
+                  {"title":"National Center for Home Food Preservation · Dried fruit storage","url":"https://nchfp.uga.edu/how/dry/recipes/packaging-and-storing-dried-foods/"}
                 ]
               },
               {
@@ -283,14 +328,21 @@ window.EDITION = (() => {
                 title: "Sauerkraut",
                 subtitle: "How cabbage changes in brine",
                 paragraphs: [
-                  "Inside a traditional crock, shredded cabbage releases juice when salted and packed. A food-safe weight keeps the shreds beneath the brine. Lactic acid bacteria turn some of the cabbage sugars into acid. This accounts for the characteristic sourness. The recipe controls the amounts and conditions on which the process depends.",
-                  "For home preparation use the complete USDA-tested cabbage recipe linked here. It specifies canning or pickling salt, a vegetable weight, compatible containers and the relationship between temperature and fermentation time. Keep fully fermented kraut refrigerated unless it has been canned using the recipe’s separate tested process."
+                  "Salt draws juice from cut cabbage. Below the surface, bacteria convert sugars into lactic acid. This refrigerated version of the USDA recipe starts with 25 lb of firm, fresh cabbage and canning or pickling salt. Use US measures throughout. Wash the crock, plate and utensils in hot soapy water and rinse well.",
+                  "Remove the outer leaves. Rinse, quarter, core and shred the heads finely. For each 5 lb of prepared cabbage, mix in 3 level US tablespoons of salt with clean hands and press firmly into a food-grade crock until juice rises. Repeat. Leave at least 4–5 inches of space above the cabbage."
                 ],
-                noteTitle: "Read the Whole Method",
-                note: "A sour taste or a few bubbles cannot establish that a batch is safe. Keep the recipe’s salt proportion and temperature range.",
+                noteTitle: "Keep the shreds submerged",
+                note: "If juice is short, boil water with 1½ US tablespoons of pickling salt per US quart, then cool before adding. Keep the cabbage 1–2 inches below brine.",
                 plates: ["study:food-1"],
+                method: { title: "Ferment, then refrigerate", steps: [
+                  "Lay a close-fitting plate over the cabbage. Weight it with clean, sealed jars of water. Cover the crock with a clean towel.",
+                  "At 70–75 °F (21–24 °C), allow about 3–4 weeks. Check 2–3 times weekly, skim surface scum and keep cabbage submerged.",
+                  "When fermentation has finished and bubbling stops, cover tightly and refrigerate. Discard mouldy, slimy or foul-smelling kraut without tasting."
+                ] },
                 terms: ["lactic acid","ferment","brine"],
                 sources: [
+                  { title: "Penn State Extension · Checking fermented cabbage", url: "https://extension.psu.edu/lets-preserve-sauerkraut" },
+                  { title: "NCHFP · Containers, covers and weights", url: "https://nchfp.uga.edu/how/ferment/general-information-on-fermenting/suitable-containers-covers-and-weights-for-fermenting-food" },
                   {"title":"National Center for Home Food Preservation · USDA sauerkraut recipe","url":"https://nchfp.uga.edu/how/ferment/recipes/sauerkraut/"}
                 ]
               }
@@ -303,10 +355,10 @@ window.EDITION = (() => {
       {
         id: "making", numeral: "III", word: "Three", title: "Materials & Making", colour: "#94533a",
         plate: "archive:masonry",
-        intro: "With food secured, hands are free to make things. Clay becomes pots and bricks; burnt stone becomes mortar; ash and fat become soap; fleece becomes cloth; red earth becomes iron. Each material opens the door to the next. Learn to read a process as a chain of transformations and you can begin to rebuild almost any of them.",
+        intro: "Pick up a brick, a scrap of wool or a bar of soap. Each carries evidence of work that is usually hidden by the time it reaches a household. These pages follow the materials through kilns, workshops and the laundry yard. The leaching stone is a museum study of an old trade.",
         chapters: [
           {
-            id: "clay", title: "Clay & Lime", spreads: [
+            id: "clay", title: "Clay & Lime", leadsTo: ["bridges", "records"], spreads: [
               {
                 ref: "pottery-0",
                 plates: ["study:pottery-0", "archive:pottery", "archive:hydria"],
@@ -320,7 +372,7 @@ window.EDITION = (() => {
               {
                 id: "clay-1", title: "Fire Into Stone", subtitle: "The change that cannot be undone",
                 paragraphs: [
-                  "Unfired clay slumps back into mud when it gets wet. Heat it beyond about 600 degrees Celsius and its minerals change for good: the pot becomes ceramic, hard and permanent. Getting there is the potter’s gamble. Water left in the clay turns to steam as it heats, and steam trapped in a thick wall can blow it apart.",
+                  "Unfired clay slumps back into mud when it gets wet. Firing changes the clay minerals permanently. The potter chooses a firing suited to the clay body. Getting there is the potter’s gamble. Water left in the clay turns to steam as it heats, and steam trapped in a thick wall can blow it apart.",
                   "So pots are first dried until they are ‘bone dry’, then heated slowly. A bonfire or pit firing can reach the temperatures needed for simple earthenware. A kiln, a chamber that holds the heat around the pots, climbs higher and fires more evenly, with less fuel and fewer losses."
                 ],
                 noteTitle: "Ring True", note: "Tap a fired pot with a knuckle. A clear ring suggests a sound body; a dull note can mean a hidden crack.",
@@ -331,9 +383,9 @@ window.EDITION = (() => {
                   "Raise the heat gradually, then build to a full blaze.",
                   "Let everything cool slowly before unloading."
                 ] },
-                rule: { value: "600 °C", text: "Above about 600 °C clay becomes ceramic. Earthenware is usually fired between 800 and 1,100 °C." },
+                connection: "Compare the firebox, perforated floor and flue. Follow the hot gases from the fuel to the ware.",
                 terms: ["kiln", "earthenware", "ceramic"],
-                sources: [wiki("Pottery"), wiki("Kiln"), wiki("Pit_fired_pottery")]
+                sources: [{"title": "University of Illinois · Ceramic materials and firing", "url": "https://psap.library.illinois.edu/collection-id-guide/objectmaterials"}, wiki("Pottery"), wiki("Kiln"), wiki("Pit_fired_pottery")]
               },
               {
                 id: "clay-2", title: "Burning Lime", subtitle: "The stone that becomes mortar and returns to stone",
@@ -347,12 +399,12 @@ window.EDITION = (() => {
                 caution: "Quicklime burns skin and eyes, and slaking can spit boiling water. Protect your eyes.",
                 see: ["bridges-0"],
                 terms: ["quicklime", "slaked lime", "mortar", "limestone"],
-                sources: [wiki("Lime_mortar"), wiki("Lime_kiln"), wiki("Roman_concrete")]
+                sources: [{title:"CDC/NIOSH · Calcium oxide",url:"https://www.cdc.gov/NIOSH/NPG/npgd0093.html"}, {"title": "National Park Service · Repointing historic masonry", "url": "https://www.nps.gov/orgs/1739/upload/preservation-brief-02-repointing.pdf"}, wiki("Lime_mortar"), wiki("Lime_kiln"), wiki("Roman_concrete")]
               }
             ]
           },
           {
-            id: "hearth", title: "Lye & Soap", spreads: [
+            id: "hearth", title: "Soap in the Laundry", spreads: [
               {
                 id: "hearth-0",
                 title: "The Ash Hopper",
@@ -394,7 +446,7 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "textiles", title: "Threads & Cloth", spreads: [
+            id: "textiles", title: "Threads & Cloth", leadsTo: ["printing"], spreads: [
               {
                 ref: "textiles-0",
                 plates: ["study:textiles-0", "archive:spinning"],
@@ -418,7 +470,7 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "iron", title: "Iron", spreads: [
+            id: "iron", title: "Iron", leadsTo: ["motion", "steam"], spreads: [
               {
                 id: "iron-0", title: "The Bloomery", subtitle: "Iron won without melting it",
                 paragraphs: [
@@ -427,34 +479,21 @@ window.EDITION = (() => {
                 ],
                 noteTitle: "Bog Iron", note: "Rusty lumps in wetlands, beneath orange-stained water, fed many early furnaces.",
                 plates: ["study:iron-0"],
-                method: { steps: [
-                  "Roast the ore and break it to fingernail-sized pieces.",
-                  "Preheat the furnace with charcoal alone.",
-                  "Charge ore and charcoal in turn, blowing steadily for hours.",
-                  "Open the base, pull the bloom and hammer it while it glows."
-                ] },
-                caution: "Furnaces give off carbon monoxide and molten slag. Work in the open, on dry ground.",
+                connection: "Read the section drawing from the air inlet to the bloom. The bellows supply the blast; the opening lower down lets molten slag leave the shaft.",
                 see: ["fire-2"],
                 terms: ["bloom", "slag", "wrought iron", "bellows", "ore"],
-                sources: [wiki("Bloomery"), wiki("Bog_iron"), wiki("Wrought_iron")]
+                sources: [{title:"Historic England · Pre-industrial ironworks",url:"https://historicengland.org.uk/images-books/publications/iha-preindustrial-ironworks/heag221-pre-industrial-ironworks/"}, wiki("Bloomery"), wiki("Bog_iron"), wiki("Wrought_iron")]
               },
               {
                 id: "iron-1", title: "Hard and Tough", subtitle: "Quenching and tempering steel",
                 paragraphs: [
-                  "Iron with a little carbon in it is steel, and steel can be made hard. Heat a blade to a bright cherry red, plunge it into water or oil, and it becomes very hard, but as brittle as glass. A quenched chisel would shatter at its first blow. The smith’s next step trades back a little hardness for toughness.",
-                  "Polish a patch of the hardened steel bright and reheat it gently. A film of oxide spreads across the surface in a sequence of colours as it warms, from pale straw through brown and purple to blue. Quench again at the colour you want. Edge tools stay hard, near straw; springs and saws are taken on to blue."
+                  "A set of steel samples can look alike on the bench and behave quite differently under a load. The difference can lie inside the metal. In a suitable steel, rapid cooling from a hot state can form martensite, a hard structure that can also be brittle.",
+                  "Tempering changes that structure by reheating the steel under controlled conditions. In plain carbon steel this usually reduces hardness and can improve toughness. Alloy steels can behave differently. An engineer needs the composition, the treatment record and a test before assigning a part to a job."
                 ],
-                noteTitle: "The Magnet Test", note: "At hardening heat, steel stops attracting a magnet. Quench just past that point.",
+                noteTitle: "Read the sample label", note: "Two things to record alongside a test result are the grade of steel and its treatment history.",
                 plates: ["study:iron-1"],
-                method: { steps: [
-                  "Heat evenly to cherry red, until a magnet no longer clings.",
-                  "Quench, moving the piece up and down in the bath.",
-                  "Polish a patch bright with sand or stone.",
-                  "Reheat from the thick end; quench when the edge shows your colour."
-                ] },
-                caution: "Hot oil can flash into flame. Quench in a metal pot and keep a lid beside it.",
-                terms: ["steel", "quench", "temper"],
-                sources: [wiki("Tempering_(metallurgy)"), wiki("Quenching")]
+                terms: ["steel", "quench", "temper", "martensite"],
+                sources: [{title:"University of Cambridge · Tempered martensite",url:"https://www.phase-trans.msm.cam.ac.uk/2004/Tempered.Martensite/tempered.martensite.html"}]
               }
             ]
           },
@@ -491,7 +530,7 @@ window.EDITION = (() => {
         intro: "Muscles tire; falling water, moving air and burning fuel do not. The machines in this part share a few ideas: gears that trade speed for force, shafts that carry motion across a room, and the turning of a straight push into steady rotation. The last chapter turns that rotation into electricity, which a wire can carry anywhere.",
         chapters: [
           {
-            id: "motion", title: "Transmitting Motion", spreads: [
+            id: "motion", title: "Transmitting Motion", leadsTo: ["water", "wind", "time"], spreads: [
               {
                 ref: "motion-0",
                 plates: ["archive:gears", "study:motion-0"],
@@ -508,7 +547,7 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "water", title: "Water Power", spreads: [
+            id: "water", title: "Water Power", leadsTo: ["electricity", "mill-community"], spreads: [
               {
                 ref: "water-0",
                 plates: ["study:water-0", "archive:wheel-types", "hero", "archive:waterwheel"],
@@ -541,7 +580,7 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "steam", title: "The Steam Engine", spreads: [
+            id: "steam", title: "The Steam Engine", leadsTo: ["electricity"], spreads: [
               {
                 ref: "steam-0",
                 plates: ["archive:steam", "study:steam-0"]
@@ -553,8 +592,9 @@ window.EDITION = (() => {
               },
               {
                 ref: "steam-2",
+                additionalSources: [{title:"HSE · Safe management of boilers", url:"https://www.hse.gov.uk/pubns/indg436.pdf"}],
                 plates: ["archive:sun-planet", "study:steam-2"],
-                caution: "A boiler whose steam cannot escape is a bomb. Fit a safety valve, and never block or weight it down."
+                caution: "Stored steam can cause serious injury. Boilers need suitable protective devices, competent operators and regular examination."
               }
             ]
           },
@@ -575,7 +615,7 @@ window.EDITION = (() => {
                   "Lead a wire from the bottom disc and another from the top."
                 ] },
                 terms: ["cell", "battery", "zinc", "copper", "volt"],
-                sources: [wiki("Voltaic_pile"), wiki("Alessandro_Volta")]
+                sources: [{"title": "American Chemical Society · Volta’s pile", "url": "https://www.acs.org/content/dam/acsorg/education/outreach/ncw/plan-an-event/educational-resources/building-a-voltaic-pile-hist.pdf"}, wiki("Voltaic_pile"), wiki("Alessandro_Volta")]
               },
               {
                 id: "elec-1", title: "From Wheel to Wire", subtitle: "Turning motion into electricity",
@@ -588,7 +628,7 @@ window.EDITION = (() => {
                 connection: "This is where the water and wind chapters lead. A turbine and a generator together are a hydroelectric plant.",
                 see: ["water-2"],
                 terms: ["magnet", "coil", "generator", "motor", "induction"],
-                sources: [wiki("Electromagnetic_induction"), wiki("Electric_generator"), wiki("Michael_Faraday")]
+                sources: [{"title": "Royal Institution · Faraday’s ring-coil apparatus", "url": "https://www.rigb.org/index.php/explore-science/explore/collection/michael-faradays-ring-coil-apparatus"}, wiki("Electromagnetic_induction"), wiki("Electric_generator"), wiki("Michael_Faraday")]
               }
             ]
           }
@@ -602,14 +642,14 @@ window.EDITION = (() => {
         intro: "A civilization is what it remembers. Marks pressed into clay kept the first accounts; paper and type multiplied one page into thousands; clocks divided the day; and the stars, read with care, told a ship where it was. This part is about recording, copying and measuring: the tools that let what one person learns outlast them.",
         chapters: [
           {
-            id: "records", title: "Keeping Records", spreads: [
+            id: "records", title: "Keeping Records", leadsTo: ["printing", "mill-community"], spreads: [
               { ref: "records-0", plates: ["met"], connection: "Writing seems to have begun as bookkeeping. Counting grain came before poetry.", terms: ["tablet", "pictograph"] },
               { ref: "records-1", plates: ["met"], terms: ["cylinder seal", "seal"] },
               { ref: "records-2", plates: ["met"], terms: ["cuneiform", "ledger"] }
             ]
           },
           {
-            id: "printing", title: "Paper & Print", spreads: [
+            id: "printing", title: "Paper & Print", leadsTo: ["navigation"], spreads: [
               {
                 ref: "printing-0",
                 plates: ["archive:papermaking", "study:printing-0"],
@@ -634,7 +674,7 @@ window.EDITION = (() => {
             ]
           },
           {
-            id: "time", title: "Keeping Time", spreads: [
+            id: "time", title: "Keeping Time", leadsTo: ["navigation"], spreads: [
               {
                 ref: "time-0",
                 plates: ["archive:sundial", "study:time-0", "archive:water-clock"],
@@ -656,7 +696,7 @@ window.EDITION = (() => {
               {
                 id: "nav-lat", title: "The Height of the Pole Star", subtitle: "Finding how far north you are",
                 paragraphs: [
-                  "As the Earth turns, the night sky wheels around a point above the North Pole. Polaris, the Pole Star, sits very close to that point, so it hardly moves while every other star circles it. Its height above the horizon gives your latitude: on the equator it sits on the horizon, and at the North Pole it stands overhead.",
+                  "As the Earth turns, the night sky wheels around a point above the North Pole. Polaris, the Pole Star, sits very close to that point, so it hardly moves while every other star circles it. Its height above the horizon approximates your latitude: on the equator it sits on the horizon, and at the North Pole it stands overhead.",
                   "Sailors measured that angle with a quadrant, an astrolabe or a cross-staff, and later a sextant. Find Polaris by following the two outer stars of the Plough’s bowl about five times their own separation. South of the equator there is no bright pole star, and navigators used the Sun’s height at noon with tables of its seasonal path."
                 ],
                 noteTitle: "A Hand Measure", note: "At arm’s length, a clenched fist spans about ten degrees of sky. It makes a quick check on any instrument.",
@@ -665,10 +705,10 @@ window.EDITION = (() => {
                   "Cut a quarter-circle of board; mark the arc 0° to 90°.",
                   "Hang a weighted thread from the corner.",
                   "Sight Polaris along the straight edge.",
-                  "Read where the thread crosses the arc: that is your latitude."
+                  "Graduate the arc so a level sight reads 0° and a vertical sight reads 90°. The star’s altitude approximates your latitude."
                 ] },
                 terms: ["latitude", "Polaris", "quadrant", "sextant"],
-                sources: [wiki("Polaris"), wiki("Quadrant_(instrument)"), wiki("Celestial_navigation")]
+                sources: [{"title": "NASA · Finding the North Star", "url": "https://science.nasa.gov/solar-system/what-is-the-north-star-and-how-do-you-find-it/"}, wiki("Polaris"), wiki("Quadrant_(instrument)"), wiki("Celestial_navigation")]
               },
               {
                 ref: "navigation-2",
@@ -689,17 +729,91 @@ window.EDITION = (() => {
             ]
           }
         ]
+      },
+      {
+        id: "harvest", numeral: "VI", word: "Six", title: "A Harvest at the Mill", colour: "#845c35",
+        plate: "archive:ramelli-mill",
+        intro: "For the closing pages, follow one imagined harvest. Mara keeps the accounts, Kit tends the machinery and Jo learns to weigh a sack. The mill brings earlier chapters together. The wheel can turn and the grain can be sound, yet a missing ticket still leaves a farmer short.",
+        chapters: [
+          {
+            id: "mill-community",
+            title: "The Village Mill",
+            spreads: [
+              {
+                id: "mill-store",
+                title: "The Shared Store",
+                subtitle: "Harvest begins with a sack and a pencil",
+                paragraphs: [
+                  "Imagine a village mill in late August. Mara keeps the grain store, Kit works the stones, and Jo is learning the trade. The first sacks arrive in carts from three farms. Each farmer keeps a claim on the grain delivered. Seed for spring goes into a separate marked bay, beyond the reach of a hurried miller.",
+                  "Mara writes a ticket for each delivery and gives the farmer a copy. On the card beside the milling wheat she enters the date, weight and ticket number. With 120 kilograms on hand, 60 received and 25 issued to Kit, she expects to find 155. At closing time Jo weighs the stock while Mara checks the book."
+                ],
+                noteTitle: "Whose grain?",
+                note: "Record the owner and the purpose of each lot. A full store can still leave a family short if seed and milling wheat share one account.",
+                plates: ["study:mill-store"],
+                method: { title: "Keep the balance", steps: [
+                  "Use the same unit on tickets, stock cards and ledger.",
+                  "Enter every receipt and issue as it happens.",
+                  "Compare the physical stock with the book. Record and investigate any difference."
+                ] },
+                see: ["records-0", "grain-0"],
+                sources: [
+                  { title: "Global Logistics Cluster · Physical Storage Guidelines", url: "https://log.logcluster.org/en/physical-storage-guidelines" }
+                ]
+              },
+              {
+                id: "mill-maintenance",
+                title: "A Day of Repairs",
+                subtitle: "The morning the mill stopped grinding",
+                paragraphs: [
+                  "Three weeks into harvest, Kit spots a loose guard on the mill drive. There are six sacks waiting. He stops work, marks the machine out of use and calls the millwright. While she isolates and secures the drive, Mara has useful work for the waiting hands. Two people tell the farmers about the delay. Jo checks the delivery tickets.",
+                  "After the repair, the millwright checks the guard and confirms that everyone is clear before the controlled return to service. Kit enters the date, the fault, the work done and the next inspection in the mill book. The following week a different keeper can check the same guard and recognise a recurring fault."
+                ],
+                noteTitle: "Give the job an owner",
+                note: "A note reading ‘loose guard’ can sit for weeks. Add the person responsible, the machine’s current status and the date of the next check.",
+                plates: ["study:mill-maintenance", "archive:gears"],
+                caution: "Moving water can drive machinery back into motion. Only a competent person should isolate, secure and verify the equipment before work begins.",
+                see: ["motion-0", "mill-store"],
+                sources: [
+                  { title: "Health and Safety Executive · Safe Maintenance", url: "https://www.hse.gov.uk/agriculture/topics/maintenance-1.htm" },
+                  { title: "Health and Safety Executive · Inspection of Work Equipment", url: "https://www.hse.gov.uk/work-equipment-machinery/inspection.htm" }
+                ]
+              },
+              {
+                id: "mill-apprentice",
+                title: "Teaching the Next Keeper",
+                subtitle: "A harvest’s work changes hands",
+                paragraphs: [
+                  "By October, Jo has watched dozens of deliveries. Mara lays a full sack, a matching empty sack and a blank ticket on the bench. She weighs the full sack and subtracts the weight of the empty one, called the tare. Then she writes the grain weight against the farmer’s name. Jo takes the next sack and explains each entry aloud.",
+                  "The first ticket says 27 kilograms. Mara points to the 2-kilogram empty sack. Jo catches the missed subtraction, corrects the ticket and enters 25 kilograms in the ledger. At the next delivery Jo works from a fresh ticket while Mara watches. Before winter, either keeper can receive a load and explain the figures to its owner."
+                ],
+                noteTitle: "A fair test",
+                note: "Give the learner different weights on the next turn. Ask them to show how another keeper could verify the entry from the ticket.",
+                plates: ["study:mill-apprentice", "archive:scribes"],
+                method: { title: "Teach one task", steps: [
+                  "Name the result and demonstrate one complete example.",
+                  "Let the learner do the work and explain the choices.",
+                  "Give specific feedback, then observe a fresh example."
+                ] },
+                see: ["mill-store", "records-1"],
+                sources: [
+                  { title: "International Labour Organization · Organizing Apprenticeship Training", url: "https://www.ilo.org/sites/default/files/wcmsp5/groups/public/%40ed_emp/%40ifp_skills/documents/publication/wcms_748751.pdf" },
+                  { title: "Global Logistics Cluster · Physical Storage Guidelines", url: "https://log.logcluster.org/en/physical-storage-guidelines" }
+                ]
+              }
+            ]
+          }
+        ]
       }
     ],
 
     /* The front-matter checklist. Each item links to the spread that teaches it. */
     firstDays: [
-      { phase: "First day", title: "Drinking water", text: "Check the local notice and use a verified safe supply.", go: "safewater-0" },
-      { phase: "First day", title: "Sanitation", text: "Use designated toilets. Set up handwashing with soap.", go: "health-1" },
-      { phase: "First day", title: "Shelter", text: "Choose a dry sleeping place before dusk.", go: "shelter-night" },
-      { phase: "First day", title: "Fire", text: "Keep tinder dry for an outdoor fire.", go: "fire-0" },
-      { phase: "First week", title: "Sickness", text: "Keep oral rehydration sachets and read their directions.", go: "health-2" },
-      { phase: "First week", title: "Food", text: "Use a tested method for each food.", go: "food-0" },
+      { phase: "First day", title: "Drinking water", text: "For germs, boil 1 min (3 min above 6,500 ft).", go: "safewater-1" },
+      { phase: "First day", title: "Sanitation", text: "Scrub soapy hands for at least 20 seconds.", go: "health-0" },
+      { phase: "First day", title: "Shelter", text: "Sleep above runoff, with insulation underneath.", go: "shelter-night" },
+      { phase: "First day", title: "Fire", text: "Gather tinder, kindling and fuel before lighting.", go: "fire-0" },
+      { phase: "First day", title: "Sickness", text: "Mix a whole sachet with its labelled water volume.", go: "health-2" },
+      { phase: "First week", title: "Food", text: "Shake jars of dried apples daily; check for moisture.", go: "food-0" },
       { phase: "First week", title: "Shared stores", text: "Label each lot and record what comes in and goes out.", go: "mill-store" },
       { phase: "First week", title: "Repairs", text: "Give each fault an owner and a next check.", go: "mill-maintenance" },
       { phase: "First season", title: "Seed", text: "Set aside and label sound seed for the next sowing.", go: "grain-0" },
@@ -707,6 +821,6 @@ window.EDITION = (() => {
     ],
 
     /* Words for the index. Pages are found by searching each spread's text. */
-    indexTerms: ["alkali", "anchorage", "aqueduct", "arch", "astrolabe", "barley", "bedstone", "bellows", "bloom", "boil", "brick", "brine", "cantilever", "carbon monoxide", "carding", "cell", "centring", "chaff", "charcoal", "cholera", "chronometer", "clinker", "clover", "coil", "compass rose", "compositor", "condenser", "crank", "cuneiform", "daub", "deckle", "dehydration", "earthenware", "escapement", "fantail", "ferment", "flail", "flow", "flywheel", "folio", "forme", "gear", "generator", "glycerol", "gnomon", "head", "headrace", "hopper", "kiln", "kindling", "lactic acid", "latitude", "latrine", "legume", "line shaft", "longitude", "loom", "lye", "magnet", "meridian", "mortar", "nitrogen", "ore", "pendulum", "piston", "Polaris", "polder", "portolan", "potash", "prime mover", "quadrant", "quarto", "quench", "quicklime", "runner", "saponification", "schmutzdecke", "scurvy", "seal", "seed drill", "slag", "soap", "spindle", "spur wheel", "strake", "sundial", "suspension", "tailrace", "tallow", "tapestry", "temper", "thatch", "threshing", "tinder", "turbine", "type", "warp", "watermark", "wattle", "weft", "winnow", "wrought iron", "zinc"]
+    indexTerms: ["apprentice", "ledger", "maintenance", "stock card", "tare", "tippy tap", "tarpaulin", "alkali", "anchorage", "aqueduct", "arch", "astrolabe", "barley", "bedstone", "bellows", "bloom", "boil", "brick", "brine", "cantilever", "carbon monoxide", "carding", "cell", "centring", "chaff", "charcoal", "cholera", "chronometer", "clinker", "clover", "coil", "compass rose", "compositor", "condenser", "crank", "cuneiform", "daub", "deckle", "dehydration", "earthenware", "escapement", "fantail", "ferment", "flail", "flow", "flywheel", "folio", "forme", "gear", "generator", "glycerol", "gnomon", "head", "headrace", "hopper", "kiln", "kindling", "lactic acid", "latitude", "latrine", "legume", "line shaft", "longitude", "loom", "lye", "magnet", "meridian", "mortar", "nitrogen", "ore", "pendulum", "piston", "Polaris", "polder", "portolan", "potash", "prime mover", "quadrant", "quarto", "quench", "quicklime", "runner", "saponification", "schmutzdecke", "scurvy", "seal", "seed drill", "slag", "soap", "spindle", "spur wheel", "strake", "sundial", "suspension", "tailrace", "tallow", "tapestry", "temper", "thatch", "threshing", "tinder", "turbine", "type", "warp", "watermark", "wattle", "weft", "winnow", "wrought iron", "zinc"]
   };
 })();

@@ -8,7 +8,7 @@ const HUB_ITEMS = [
     {
         id: "kindling",
         title: "Kindling",
-        description: "Open an illustrated field guide to rebuilding civilization. Turn the paper pages, explore the plates and follow the crafts behind a village mill.",
+        description: "Turn the pages of an illustrated field guide to the skills that sustain a community, from safe water and shelter to one harvest at a village mill.",
         type: "app",
         href: "Kindling/Kindling.html",
         short: "Ki",
