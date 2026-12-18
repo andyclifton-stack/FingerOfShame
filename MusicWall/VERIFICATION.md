@@ -1,5 +1,11 @@
 # Music Wall verification record
 
+## Version 6 • 18 December 2026
+
+91 automated tests passed. The browser rendered 234 distinct images, verified independent beat and melody changes across all 13 scenes and passed pause, 65 slider comparisons, 50 scene switches, 100 repeated layout checks, six audio codecs, Nightfall and 20 source switches. A 60-second desktop run averaged 60 fps with a 16.9 ms p95 frame interval, no frames over 100 ms, three GPU textures and one audio context.
+
+A synthetic WebM/Opus recording worked in the browser. AudD identified its public example by URL and again when routed through the eight-second browser recording and file upload path using an in-memory audio stream. Both returned Tears For Fears / Everybody Wants To Rule The World. No room audio was used. Simulated permission, cancellation, offline, timeout, malformed responses and track cleanup are covered in tests. Checked 320 × 640, 390 × 844 and 844 × 390 phone layouts, manual entry, link escaping, saved songs after reload, search and removal. Physical microphones, venue accuracy, screen sharing, installed phone shortcuts and TV performance remain unverified.
+
 ## Version 5 • 18 December 2026
 
 81 unit tests and 2 existing hub tests passed. Browser checks covered 234 distinct rendered combinations, beat and melody response, pause, five independent effect controls across 13 scenes, stable renderer resources after 50 switches, six audio formats, muted Nightfall playback and 20 source switches. Checked desktop, 390 × 844, 320 × 640 and 844 × 390 layouts, favourite tour controls and saved looks after reload. A 60-second browser run at 1280 × 720 averaged 60 fps with two GPU textures and one audio context. Real microphone permissions, browser sharing, physical Samsung installation and TV playback still need on-device checks.

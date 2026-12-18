@@ -1,3 +1,4 @@
+import { BeatClock } from "./audio/tempo";
 import { useEffect, useRef } from "react";
 import { SceneRenderer } from "./render/SceneRenderer";
 import { AutomaticDirector, type Atmosphere } from "./render/AutomaticDirector";
@@ -11,7 +12,7 @@ interface Props {
   engine: AudioEngine;
   onPreviews: (p: Record<string, string>) => void;
   onError: (error: string) => void;
-  onLevel: (n: number) => void;
+  onLevel: (n: number, bpm: number | null) => void;
   onAtmosphere: (status: Atmosphere) => void;
   onAdvance: (scene: SceneId, palette: number) => void;
 }
@@ -28,7 +29,8 @@ export default function Artwork(props: Props) {
       clock = 0,
       lost = false,
       failed = false;
-    let director = new AutomaticDirector(),
+    let beatClock = new BeatClock(),
+      director = new AutomaticDirector(),
       sourceKey = "";
     const el = canvas.current!;
     const visibility = () => {
@@ -70,9 +72,15 @@ export default function Artwork(props: Props) {
       lastRender = now;
       clock += renderDt;
       const features = p.engine.sample(clock, renderDt, p.settings.sensitivity);
-      const key = p.engine.state.kind + ":" + p.engine.state.status;
+      const key =
+        p.engine.state.kind +
+        ":" +
+        p.engine.state.status +
+        ":" +
+        p.engine.index;
       if (key !== sourceKey) {
         director = new AutomaticDirector();
+        beatClock = new BeatClock();
         sourceKey = key;
       }
       const direction = director.update(
@@ -84,8 +92,13 @@ export default function Artwork(props: Props) {
       );
       if (direction.next)
         p.onAdvance(direction.next.scene, direction.next.palette);
+      const bpm = beatClock.sample(
+        now / 1000,
+        features.transient,
+        features.silent,
+      );
       if (now - levelTime > 150) {
-        p.onLevel(features.energy);
+        p.onLevel(features.energy, bpm);
         p.onAtmosphere(direction.atmosphere);
         levelTime = now;
       }

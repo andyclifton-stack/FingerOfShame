@@ -1,28 +1,47 @@
 import { common } from "./common";
 export default common +
   `
-uniform float spectrum[32];
+uniform float spectrum[32],peaks[32];
+// The upper lights decay independently of instantaneous band level.
+float tower(float band){return .015+.435*pow(clamp(band,0.,1.),.76);}
 void main(){
- vec2 p=vUv;float x=clamp((p.x-.08)/.84,0.,.9999)*32.;int idx=int(floor(x));
- float local=fract(x),height=.025+spectrum[idx]*.38;
- float floorY=.42,y=p.y-floorY;
- vec3 tint=mix(primary,secondary,float(idx)/31.);
- vec3 c=bg*(.65+.5*p.y);
- float grid=pow(max(0.,cos((p.x-.5)*PI*24./max(.12,p.y+.05))),40.);
- c+=secondary*grid*.022*smoothstep(.3,0.,p.y);
- float face=smoothstep(.08,.14,local)*smoothstep(.86,.8,local);
- float body=face*smoothstep(-.002,.002,y)*smoothstep(height+.002,height-.002,y);
- float edge=smoothstep(.14,.24,local)*smoothstep(.8,.72,local);
- vec3 n=normalize(vec3((local-.5)*1.3,.22,1.));
- vec3 glass=material(tint*(.45+.55*clamp(y/max(height,.01),0.,1.)),n,.95,.5);
- glass+=highlight*pow(1.-abs(local-.3),26.)*.38;
- glass+=secondary*(1.-edge)*.25;
- c=mix(c,glass,body);
- float cap=face*exp(-abs(y-height)/.0035);
- c+=highlight*cap*(.45+treble*.35+pulse*.2);
- float reflection=face*smoothstep(-height*.45,-height*.45+.01,y)*smoothstep(0.,-.006,y);
- c+=tint*reflection*exp(y*18.)*.23;
- c+=secondary*exp(-abs(y)/.004)*.25;
- c+=motes(point(),1.)*.18;
- gl_FragColor=vec4(finish(c),1.);
-}`;
+ vec2 p=vUv;
+ float y=p.y-.408;
+ float x=(p.x-.5)*1.103;
+ float depth=max(0.,-y);
+ float t=time*.45;
+ float lanes=(x/(1.+depth*.42)+.5)*32.;
+ float u=fract(lanes)-.5;
+ int id=int(clamp(floor(lanes),0.,31.));
+ float f=float(id)/31.;
+ float height=tower(spectrum[id]);
+ float peak=max(height,tower(peaks[id]))+.014;
+ vec3 tint=mix(primary,secondary,f);
+ float shine=.5+.5*sin(f*8.-t*1.72);
+ vec3 c=bg*.49+tint*flare(y,7.)*.13;
+ float inside=1.-step(16.,abs(lanes-16.));
+ if(y<0.){
+   c+=tint*.083*flare(abs(u)-.5,32.)*exp(-depth*6.);
+   c+=secondary*.055*pow(.5+.5*cos(6./(.14+depth)),24.);
+ }
+ float h=abs(y)*(y<0.?1.31:1.);
+ float glow=exp(-max(0.,h-height)*13.);
+ float wall=1.-smoothstep(.379,.436,abs(u));
+ float body=wall*fillEdge(h-height);
+ float r=positive(h/height);
+ float stripes=1.-.39*smoothstep(.43,.5,abs(fract(h*77.)-.5));
+ vec3 glass=tint*(.24+.69*r+.18*shine);
+ glass+=highlight*(flare(u+.28,29.)*.34+flare(u-.375,61.)*.67);
+ glass+=tint*(.22*flare(u+.39,33.)+.36*flare(u-.16,7.));
+ glass*=stripes;
+ float cap=flare(h-height,480.)*wall;
+ float marker=fillEdge(abs(h-peak)-.0022)*wall;
+ vec3 bar=glass*body+highlight*(cap+marker*(.6+.26*treble))+
+  tint*(glow*(.11+.26*spectrum[id])+.22*flare(h-height,34.));
+ bar+=tint*(.046+.084*mids)*glow*(.5+.5*cos(u*PI*2.));
+ c+=inside*bar*(y>=0.?1.:.51*exp(-depth*8.));
+ c+=mix(primary,highlight,.67)*flare(y,338.)*(.7+pulse*.38);
+ c+=motes(point(),1.)*.75;
+ gl_FragColor=vec4(finish(expose(c)),1.);
+}
+`;

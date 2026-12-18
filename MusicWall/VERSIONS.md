@@ -1,5 +1,11 @@
 # Music Wall versions
 
+## Version 6 • 18 December 2026
+
+Rebuilt Liquid Light, Afterglow Tunnel, Spectrum Hall, Velvet Ribbon, Night Current, Prism Bloom, Paper Waves, Live Wire, Orbit Garden and Disco Mosaic. Added per-band peaks, waveform history, tempo estimation, tap tempo, optional online Song ID and a local searchable song list.
+
+**Rollback to Version 5** by restoring only MusicWall from 60927548134e6f51cc6b43a574ba608d79626727, testing, building and publishing through the existing Pages workflow. Settings remain compatible. Export the song list first because Version 5 has no song browser. The original development workspace has a verified snapshot in checkpoints/version-5.
+
 ## Version 5 • 18 December 2026
 
 Adds a full-bleed stage, thumbnail strip, favourite tours, drag-and-drop audio, Nightfall, artwork downloads and three new shader scenes with nine palettes. Version 4 settings are copied forward on first launch. Saved looks, audio routing and the installation path remain compatible.

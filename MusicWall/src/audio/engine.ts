@@ -211,6 +211,13 @@ export class AudioEngine {
       this.publish(kind, "error", message);
     }
   }
+  get microphoneTrack() {
+    if (this.state.kind !== "mic" || this.state.status !== "active")
+      return undefined;
+    return this.stream
+      ?.getAudioTracks()
+      .find((track) => track.readyState === "live" && !track.muted);
+  }
   async devices() {
     try {
       return (await navigator.mediaDevices.enumerateDevices()).filter(

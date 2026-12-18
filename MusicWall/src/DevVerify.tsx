@@ -1,3 +1,4 @@
+import { queryAudD, record } from "./audio/identify";
 import { nightfall } from "./audio/nightfall";
 import { useEffect, useRef, useState } from "react";
 import { SceneRenderer } from "./render/SceneRenderer";
@@ -35,6 +36,37 @@ export default function DevVerify() {
       audio.current?.dispose();
     };
   }, []);
+  // Only available on the development screen, never records the room.
+  const checkId = async () => {
+    setBusy(true);
+    const context = new AudioContext();
+    const destination = context.createMediaStreamDestination();
+    const tone = context.createOscillator();
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 24000);
+    try {
+      await context.resume();
+      tone.connect(destination);
+      tone.start();
+      const clip = await record(destination.stream, stop.signal, () =>
+        say("Testing 8 seconds of synthetic audio locally"),
+      );
+      if (!clip.size) throw new Error("No synthetic clip");
+      say("PASS captured " + clip.size + " bytes of " + clip.type + " locally");
+      // Exercise real CORS with only the provider's own example URL.
+      const body = new FormData();
+      body.set("url", "https://audd.tech/example.mp3");
+      const song = await queryAudD(body, stop.signal);
+      say("AudD example: " + song?.artist + " / " + song?.title);
+    } catch (e) {
+      say("FAIL " + (e as Error).message);
+    } finally {
+      clearTimeout(timer);
+      destination.stream.getTracks().forEach((track) => track.stop());
+      await context.close();
+      setBusy(false);
+    }
+  };
   const run = async () => {
     if (!renderer.current || !audio.current) return;
     const r = renderer.current,
@@ -392,6 +424,9 @@ export default function DevVerify() {
           }}
         >
           Stop soak
+        </button>
+        <button disabled={busy} onClick={checkId}>
+          Test local recorder and AudD example URL
         </button>
         <a href="/">Return to Music Wall</a>
       </div>

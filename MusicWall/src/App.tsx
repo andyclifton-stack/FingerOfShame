@@ -1,3 +1,4 @@
+import SongID from "./SongID";
 import { nightfall } from "./audio/nightfall";
 import SceneStrip from "./SceneStrip";
 import {
@@ -9,6 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import {
+  ScanLine,
   SlidersHorizontal,
   EyeOff,
   Camera,
@@ -55,7 +57,8 @@ import {
 } from "./storage";
 import type { Store, Settings, SavedLook, SceneId, Mood } from "./types";
 
-type Panel = "source" | "scene" | "mood" | "looks" | "settings" | null;
+type Panel =
+  "identify" | "source" | "scene" | "mood" | "looks" | "settings" | null;
 type InstallEvent = Event & {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
@@ -134,7 +137,10 @@ export default function App() {
   const s = store.settings;
   const [engine] = useState(() => new AudioEngine());
   const [, refresh] = useState(0);
-  const [panel, setPanel] = useState<Panel>(null);
+  const [panel, setPanel] = useState<Panel>(() =>
+    location.hash === "#song-id" ? "identify" : null,
+  );
+  const [tempo, setTempo] = useState<number | null>(null);
   const [dragging, setDragging] = useState(false);
   const [paused, setPaused] = useState(false);
   const [theatre, setTheatre] = useState(false);
@@ -231,6 +237,16 @@ export default function App() {
     lastFocus.current = document.activeElement as HTMLElement;
     setPanel((v) => (v === next ? null : next));
   };
+  useEffect(() => {
+    function shortcut() {
+      if (location.hash !== "#song-id") return;
+      setHidden(false);
+      setTheatre(false);
+      setPanel("identify");
+    }
+    window.addEventListener("hashchange", shortcut);
+    return () => window.removeEventListener("hashchange", shortcut);
+  }, []);
   const choose = (id: SceneId) => {
     patch({
       scene: id,
@@ -403,6 +419,8 @@ export default function App() {
   }, [viewing, panel]);
   useEffect(() => {
     if (!panel) {
+      if (location.hash === "#song-id")
+        history.replaceState(null, "", location.pathname + location.search);
       lastFocus.current?.focus();
       return;
     }
@@ -634,6 +652,7 @@ export default function App() {
       setNotice(state.message);
   }, [state.status, state.kind, state.message]);
   const panelTitles = {
+    identify: "Song ID",
     source: "Music source",
     scene: "Choose a scene",
     mood: "Automatic & tour",
@@ -710,6 +729,15 @@ export default function App() {
         </div>
         <div className="source-actions">
           <button
+            className="pill recogniser"
+            aria-label="Song ID"
+            title="Identify music or see saved songs"
+            onClick={() => open("identify")}
+          >
+            <ScanLine size={19} />
+            <span>Song ID</span>
+          </button>
+          <button
             className="pill source-picker"
             onClick={() => open("source")}
             title="Music source"
@@ -723,7 +751,18 @@ export default function App() {
                 />
               ))}
             </span>
-            {state.kind === "demo" ? "Silent demo" : sourceName}
+            {state.kind === "demo" ? (
+              <span>
+                <span className="silent-label">Silent </span>demo
+              </span>
+            ) : (
+              <>
+                <span className="full-name">{sourceName}</span>
+                <span className="short-name">
+                  {{ mic: "Mic", files: "Files", tab: "Tab" }[state.kind]}
+                </span>
+              </>
+            )}
             {state.kind !== "demo" && state.status !== "active" && (
               <span className="source-state">
                 {" "}
@@ -860,7 +899,10 @@ export default function App() {
           engine={engine}
           onPreviews={setPreviews}
           onError={setGraphicsError}
-          onLevel={setLevel}
+          onLevel={(level, bpm) => {
+            setLevel(level);
+            setTempo(bpm);
+          }}
           onAtmosphere={setAtmosphere}
           onAdvance={advance}
         />
@@ -1009,11 +1051,12 @@ export default function App() {
               </IconButton>
             </div>
             <div className="panel-content">
+              {panel === "identify" && <SongID engine={engine} bpm={tempo} />}
               {panel === "source" && (
                 <>
                   <p className="intro">
                     Choose an input or drop audio files anywhere to play them.
-                    Audio stays on this device.
+                    Visuals use local audio analysis.
                   </p>
                   <div className="source-options">
                     <button
@@ -1130,6 +1173,7 @@ export default function App() {
                     <div>
                       <span className="status-dot" />
                       {activeMessage}
+                      {tempo ? " · ≈ " + tempo + " BPM" : ""}
                     </div>
                     <div className="level-track">
                       <span
@@ -1297,9 +1341,10 @@ export default function App() {
                   <div className="privacy-note">
                     <ShieldCheck size={18} />
                     <p>
-                      No recording. No uploads. No accounts.
+                      Visualisation stays on your device.
                       <br />
-                      Just you and your music.
+                      Only an explicit Song ID lookup sends a microphone clip to
+                      AudD.
                     </p>
                   </div>
                 </>
@@ -1580,7 +1625,7 @@ export default function App() {
                   <p className="hint">
                     {state.kind === "demo"
                       ? "You are exploring a silent demo. Choose Music source to start listening or play a file."
-                      : "Audio is analysed on this device. No recording, upload or song recognition."}
+                      : "Visual analysis stays on this device. Song ID is separate and optional."}
                   </p>
                 </>
               )}

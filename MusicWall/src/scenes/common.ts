@@ -51,5 +51,18 @@ vec3 motes(vec2 p,float style){
  }
  return light;
 }
+// Screen-space antialiasing and restrained highlights across render scales.
+float fillEdge(float sd){float aa=max(.0003,fwidth(sd)*.63);return 1.-smoothstep(-aa,aa,sd);}
+float flare(float x,float scale){return exp(-abs(x)*scale);}
+float positive(float v){return clamp(v,0.,1.);}
+float sq(float v){return v*v;}
+vec2 stagePoint(){
+ vec2 p=point(); p.y-=.13;
+ // Keep the focal sculpture in frame when the phone turns upright.
+ return p/max(.43,min(1.,resolution.x/resolution.y*1.04));
+}
+vec3 expose(vec3 rgb){
+ return 1.-exp(-max(vec3(0.),rgb)*1.55)+(hash(gl_FragCoord.xy)-.5)*.012;
+}
 vec3 finish(vec3 c){float vignette=1.-.20*pow(length(vUv-.5),1.4);float grey=dot(c,vec3(.2126,.7152,.0722));vec3 saturated=max(vec3(0.),mix(vec3(grey),c,richness));return saturated/(1.+saturated*.12)*vignette;}
 `;

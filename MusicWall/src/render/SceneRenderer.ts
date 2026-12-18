@@ -30,6 +30,14 @@ export class SceneRenderer {
   private frames = 0;
   private elapsed = 0;
   private dynamic = 0.9;
+  private samples = new Uint8Array(128 * 8).fill(128);
+  private history = new THREE.DataTexture(
+    this.samples,
+    128,
+    8,
+    THREE.RedFormat,
+  );
+  private historyAge = 0;
   private smoothMood = 1;
   private currentPalette = -1;
   private reduced = false;
@@ -44,6 +52,8 @@ export class SceneRenderer {
       preserveDrawingBuffer: true,
     });
     this.renderer.setPixelRatio(1);
+    this.history.magFilter = this.history.minFilter = THREE.LinearFilter;
+    this.history.needsUpdate = true;
     this.materials = scenes.map(
       (s) =>
         new THREE.ShaderMaterial({
@@ -63,6 +73,8 @@ export class SceneRenderer {
             particles: { value: 1 },
             reduced: { value: 0 },
             spectrum: { value: new Float32Array(32) },
+            history: { value: this.history },
+            peaks: { value: new Float32Array(32) },
             waveform: { value: new Float32Array(128) },
             bg: { value: new THREE.Color() },
             primary: { value: new THREE.Color() },
@@ -178,6 +190,24 @@ export class SceneRenderer {
         features,
         s.intensity * Math.min(1.4, s.motion) * (reduced ? 0.25 : 1),
       );
+      if (scenes[i].id === "spectrum") {
+        const peaks = u.peaks.value as Float32Array;
+        for (let n = 0; n < 32; n++)
+          peaks[n] = Math.max(u.spectrum.value[n], peaks[n] - dt * 0.48);
+      }
+      if (scenes[i].id === "waveform") {
+        this.historyAge += dt;
+        if (this.historyAge >= 0.04) {
+          this.historyAge %= 0.04;
+          this.samples.copyWithin(128, 0, 7 * 128);
+          for (let n = 0; n < 128; n++)
+            this.samples[n] = Math.max(
+              0,
+              Math.min(255, 128 + Math.round(96 * u.waveform.value[n])),
+            );
+          this.history.needsUpdate = true;
+        }
+      }
       for (const k of ["bass", "mids", "treble", "energy"] as const)
         u[k].value = Math.min(
           reduced ? 0.35 : 1.5,
@@ -314,6 +344,7 @@ export class SceneRenderer {
   }
   dispose() {
     this.materials.forEach((m) => m.dispose());
+    this.history.dispose();
     this.compositor.dispose();
     this.plane.dispose();
     this.a.dispose();

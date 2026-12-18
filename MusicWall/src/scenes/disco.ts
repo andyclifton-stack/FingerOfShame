@@ -1,32 +1,63 @@
 import { common } from "./common";
 export default common +
   `
+// Rotating mirror sphere over a perspective LED floor.
+uniform float spectrum[32];
+vec3 tile(vec2 uv,float t,float strength){
+ vec2 cell=floor(uv);
+ vec2 q=fract(uv)-.5;
+ float seed=hash(cell);
+ vec3 tint=mix(primary,secondary,.5+.5*sin(cell.x*.35+cell.y*.22+t*.75+seed*1.87));
+ float band=spectrum[int(seed*31.99)];
+ float l=.5+.5*cos(cell.x*.48+cell.y*.79-t*2.74);
+ float shine=pow(l,4.)*(.47+band*.89)+.32*pulse*seed;
+ float d=max(abs(q.x),abs(q.y));
+ vec3 c=tint*(.123+shine+.16*seed);
+ c+=highlight*.43*sq(shine)*smoothstep(-.6,.59,q.y+q.x);
+ c+=highlight*flare(d-.41,47.)*(.18+treble*.19);
+ return c*strength*(1.-smoothstep(.42,.5,d));
+}
 void main(){
- vec2 world=point();vec2 p=world*3.7;
- p+=vec2(sin(p.y*.7-time*.8),cos(p.x*.6-time*.6))*mids*.19*(1.-reduced);
- vec2 id=floor(p),q=fract(p)-.5;float h=hash(id);
- float band=.5+.5*sin(length(id+vec2(.5))*1.05-time*1.8);
- float row=.5+.5*sin(id.x*.7+id.y*.5-time*.9);
- float tilt=(sin(time*.7+id.y*.7)*mids*.3+pulse*.24*sin(id.x*.8+id.y))*(1.-reduced);
- q=rot(tilt)*q;
- float flip=cos((sin(time*.65+id.x*.55)*mids*1.05+pulse*.62)*(1.-reduced));
- q.x/=max(.35,abs(flip));
- float size=.245+bass*.09+pulse*.045+band*mids*.035;
- float d=max(abs(q.x),abs(q.y)),tile=1.-smoothstep(size-.015,size,d);
- vec3 col=mix(primary,secondary,clamp(h*.65+row*.35,0.,1.));
- col=mix(col,highlight,smoothstep(.76,.99,h)*(.28+treble*.35));
- float bevel=smoothstep(-.4,.4,q.y-q.x);
- vec2 rounded=clamp(q/(size+.001),-1.,1.);
- vec3 normal=vec3(rounded.x*pow(abs(rounded.x),8.)*.8+sin(tilt)*.5,rounded.y*pow(abs(rounded.y),8.)*.8,1.);
- col=material(col,normal,.85,.48)*(.65+.22*bevel+.15*band*energy+.2*pulse*(.4+row*.6));
- float shadow=exp(-length(max(abs(q-vec2(.035,-.045))-size,0.))*18.);
- vec3 c=bg*(1.-shadow*.6)+col*tile;
- float reflection=exp(-pow((q.x+q.y*.65+.13+sin(time*.2)*.025)/.065,2.));
- c+=mix(highlight,vec3(1.),.5)*reflection*tile*.13;
- float rim=exp(-abs(d-size)*95.);
- c+=mix(secondary,highlight,.3)*rim*(.10+treble*.28+pulse*.20);
- float inner=exp(-abs(d-size*.74)*100.);
- c+=highlight*inner*tile*(.04+mids*.10);
- c+=motes(world,1.)*tile*.3;
- gl_FragColor=vec4(finish(c),1.);
-}`;
+ vec2 p=stagePoint();p.y-=.07;
+ float t=time*.56;
+ vec3 c=bg*.38;
+ for(int i=0;i<6;i++){
+   float f=float(i);
+   float angle=(f-2.5)*.32+.34*sin(t*.84+f*1.72);
+   vec2 beam=rot(angle)*(p-vec2((f-2.5)*.51,.95));
+   float s=beam.x/max(.04,-beam.y);
+   vec3 lamp=mix(primary,secondary,mod(f,2.));
+   c+=lamp*(.23+.17*energy)*exp(-sq(s*6.))*exp(-abs(beam.y)*.7);
+ }
+ float y=-p.y-.49;
+ if(y>0.){
+   vec2 floorUV=vec2(p.x*4.,3.)/(.28+y)+vec2(0.,t*.85);
+   c=mix(c,tile(floorUV,t,.81)+secondary*.13*exp(-y*6.),smoothstep(0.,.13,y));
+ }
+ float size=.436+.035*bass+.013*pulse;
+ vec2 uv=p/size;
+ float r=length(uv);
+ float z=sqrt(max(.00001,1.-r*r));
+ vec3 n=vec3(uv,z);
+ vec2 angles=vec2(atan(uv.x,z)+t*.55,asin(clamp(uv.y,-1.,1.)));
+ vec2 grid=angles*(48./(2.*PI));
+ grid.x=mod(grid.x,48.);
+ vec2 facet=(floor(grid)+.5)*(2.*PI/48.)-vec2(t*.55,0.);
+ vec3 normal=vec3(sin(facet.x)*cos(facet.y),sin(facet.y),cos(facet.x)*cos(facet.y));
+ vec3 ray=reflect(vec3(0.,0.,-1.),normal);
+ float glint=pow(max(0.,dot(ray,normalize(vec3(-.6,.75,.36)))),11.)+
+             pow(max(0.,dot(ray,normalize(vec3(.93,-.29,.45)))),15.);
+ vec3 sphere=tile(grid,t,1.2)+highlight*(glint*1.65+pow(1.-z,3.)*.39);
+ c+=secondary*.37*flare(r-1.,2.2)+primary*.36*flare(r-1.,6.);
+ c+=motes(p*1.38,1.)*1.75;
+ c=mix(c,sphere,fillEdge(r-1.));
+ c+=highlight*flare(r-1.,120.)*.56;
+ for(int i=0;i<4;i++){
+   float f=float(i);
+   vec2 d=p-size*vec2(sin(t+f*4.2)*.71,.66*cos(f*4.2+t*.71));
+   float spark=flare(d.x,340.)*flare(d.y,19.)+flare(d.y,340.)*flare(d.x,19.);
+   c+=highlight*(spark+exp(-length(d)*29.))*(.28+.72*treble)*sq(sin(t*2.+f));
+ }
+ gl_FragColor=vec4(finish(expose(c)),1.);
+}
+`;

@@ -1,10 +1,20 @@
 # Music Wall
 
-A personal, installable music visualiser for Windows, Samsung phones and a computer connected to a TV. All 13 scenes and all 39 palettes are included. There are no accounts, purchases, analytics, recordings or audio uploads.
+A personal, installable music visualiser for Windows, Samsung phones and a computer connected to a TV. All 13 scenes and all 39 palettes are included. Visual analysis runs locally. Music Wall needs no login, purchases or analytics. Only the optional Song ID lookup sends audio online.
 
 The original brief and version checkpoints are preserved in the development workspace and excluded from the public repository.
 
+## Song ID and saved songs
+
+Open **Song ID** or launch the installed shortcut where supported. Tap **Record & send 8 seconds** for one online lookup. Allow microphone access and stay on the screen. Nearby voices may be captured. Cancel during the countdown to discard the sample. Music Wall stops its temporary microphone track before sending the clip to [AudD](https://docs.audd.io/). The app keeps no recording. An independent room visualisation can continue listening. Shared tabs and audio files are never sent.
+
+This personal preview uses AudD’s limited public test mode, up to ten lookups a day. Availability can vary. There is no private API key, subscription or automatic retry. Recognising live performances, remixes and noisy recordings can be unreliable. **Open Shazam** runs separately and does not return results to Music Wall.
+
+Save matches or add songs manually. Search, remove and export the list in **Saved songs**. Only artist, title and date are saved in this browser. Export before clearing site data. Spotify and YouTube links search for the song when opened. The tempo display estimates steady beats from the visualiser source. Tap in time at least four times to measure a different beat.
+
 ## Versions
+
+**Version 6** rebuilds the original ten scenes with independent musical responses. Spectrum Hall tracks individual frequency peaks. Live Wire draws the signed waveform and its recent history. Song ID and tempo tools join the stage. See [VERSIONS.md](VERSIONS.md) for rollback details.
 
 **Version 5** opens directly into full-screen artwork. Aurora Drift, Solar Tide and Eclipse join the original collection. Select a thumbnail, scroll the strip or open All scenes. The camera saves a PNG of the current artwork at its render resolution. The eye button hides controls. Move the mouse, tap or press a key to bring them back.
 
@@ -35,7 +45,7 @@ Open `http://127.0.0.1:4173`. Localhost is a secure context on the same computer
 - **Music source:** open Silent demo to play Nightfall, a 40-second original instrumental generated on the device, or stay in the silent demo. Alternatively, tap Start listening for the microphone; choose local files; or share a desktop browser tab with its audio enabled. Opening the app never starts capture.
 - **Frequency and waveform:** Spectrum Hall has 32 glossy frequency bars; Live Wire shows the live time-domain waveform, with a flat trace in silence. Each has three palettes and participates in touring, looks, offline use, reduced motion and visual pause.
 - **Listening status:** microphone text stays steady; a subtle light responds to sound without shifting the controls. The source panel retains a level meter and explicit Stop listening.
-- **Automatic:** on by default, with a single Intensity slider. Quick beat accents sit above slowly changing atmosphere. The app estimates energy and rhythmic texture locally; it does not recognise songs, instruments or genres.
+- **Automatic:** on by default, with a single Intensity slider. Quick beat accents sit above slowly changing atmosphere. The app estimates energy and rhythmic texture locally; identifying a song requires a separate Song ID lookup.
 - **Tour timing:** open Auto tour or Tour off, and use **Change scene every**: 30 seconds, 1, 3 or 5 minutes. Automatic waits at most two extra seconds for a beat. Quiet music, visual pause, backgrounding and open panels pause the tour clock; adaptation and live drawing continue while editing. Selecting a scene/palette holds it; the cycle switch resumes touring.
 - **Manual styles:** Relaxed, Balanced and Energetic select the former Calm, Flow and Party presets and turn Automatic off. Reduced motion always takes priority. Manual timed rotation can use favourites; Automatic can tour the full collection or just favourites.
 - **Local files:** transport controls provide play/pause, seeking, previous/next and repeat. Drop audio files anywhere to play or append them. Open the source menu to add, remove or reorder tracks and change volume. Files stay on your device; choose them again after reopening.

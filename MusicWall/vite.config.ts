@@ -12,12 +12,22 @@ export default defineConfig({
         name: "Music Wall",
         short_name: "Music Wall",
         description:
-          "Thirteen sound-reactive scenes. Listen to your room, play local music or share tab audio. Works offline.",
+          "Thirteen offline music visuals, live tempo and an optional online Song ID preview. Listen to your room, play local files or share tab audio.",
         theme_color: "#070710",
         background_color: "#070710",
         display: "standalone",
         start_url: "./",
         scope: "./",
+        shortcuts: [
+          {
+            name: "Song ID",
+            short_name: "Song ID",
+            url: "./#song-id",
+            icons: [
+              { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+            ],
+          },
+        ],
         icons: [
           { src: "icon-192.png", sizes: "192x192", type: "image/png" },
           {

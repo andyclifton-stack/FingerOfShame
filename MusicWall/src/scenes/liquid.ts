@@ -1,27 +1,39 @@
 import { common } from "./common";
 export default common +
   `
-float pool(vec2 p){
- float field=0.,t=time*.24;
- for(int i=0;i<6;i++){
-  float f=float(i);vec2 q=vec2(sin(t*.64+f*2.3)*1.15,cos(t*.8+f*1.9)*.72);
-  vec2 d=p-q;field+=(.6+bass*.18+pulse*.06)*exp(-dot(d,d)*3.1);
- }
- return field;
-}
+// Advect a thin film through a chain of eddies, then use its surface slope
+// to reflect two elongated lights. The narrow contour bands are interference.
 void main(){
- vec2 p=point();float field=pool(p);
- float height=smoothstep(.28,1.8,field),mask=smoothstep(.2,.45,field);
- vec2 slope=vec2(pool(p+vec2(.008,0.))-pool(p-vec2(.008,0.)),pool(p+vec2(0.,.008))-pool(p-vec2(0.,.008)))/.016;
- vec3 normal=normalize(vec3(-slope*.6,1.));
- float bands=.5+.5*sin(field*2.5+noise(p*1.5+time*.06)*mids);
- vec3 col=mix(primary,secondary,bands*.8);
- col=material(col,normal,.86,.28);
- float rim=pow(1.-normal.z,2.);
- col+=highlight*rim*(.15+treble*.14);
- vec3 c=mix(bg*(.65+.35*height),col,mask);
- float ripple=exp(-abs(length(p)-(.12+(1.-clamp(pulse,0.,1.))*1.65))*48.);
- c+=secondary*ripple*pulse*.15*mask;
- c+=motes(p,2.)*rim*.6;
- gl_FragColor=vec4(finish(c),1.);
-}`;
+ vec2 p=point()*1.16;
+ float t=time*.26;
+ vec2 q=rot(.48*sin(.61*t))*p;
+ q+=.075*bass*vec2(sin(q.y*3.+t),cos(q.x*2.5-t));
+ float gain=.66;
+ for(int i=0;i<5;i++){
+   float k=float(i);
+   q+=gain*sin(q.yx*(1.55+.51*k)+vec2(t*.82,-t*.55)+k*2.2);
+   q=rot(.76)*q;
+   gain*=.625;
+ }
+ float h=sin(q.x*2.13-t*.45)+.61*cos(q.y*2.5+t*.6)+.18*sin(q.x*4.5+q.y*3.2+t);
+ float s=h+.18*mids*cos(4.*q.x+t)+.033*pulse;
+ vec2 slope=vec2(dFdx(s),dFdy(s))/max(.0001,fwidth(p.y));
+ vec3 n=normalize(vec3(-slope*.21,1.));
+ vec3 ray=reflect(vec3(0.,0.,-1.),n);
+ float film=.5+.5*cos(4.*s+q.y-t*.24);
+ vec3 tint=mix(primary,secondary,film);
+ tint=mix(tint,highlight,.21*sq(1.-film));
+ float shade=.16+.84*sq(.5+.5*dot(n,normalize(vec3(-.53,.84,.31))));
+ vec3 c=bg+tint*shade*(.28+.68*film);
+ c*=.23+.77*smoothstep(-1.5,.8,h);
+ float vein=abs(sin(6.7*s+t*.13));
+ float threads=pow(.5+.5*cos(s*142.+q.x*12.),6.)*(1.-smoothstep(.02,.06,fwidth(s)));
+ c+=mix(tint,highlight,.17)*(.42*flare(vein,7.)+.12*threads)*shade;
+ float softbox=flare(ray.y+.32*ray.x-.4,16.)*smoothstep(-.36,.65,ray.x);
+ float rim=sq(1.-n.z);
+ c+=highlight*(softbox*(.61+treble*.45)+rim*.38);
+ c+=secondary*(.14+pulse*.18)*flare(s-.58,8.);
+ c+=motes(p+.11*q,2.)*(.4+rim);
+ gl_FragColor=vec4(finish(expose(c)),1.);
+}
+`;

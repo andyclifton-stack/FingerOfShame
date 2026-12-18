@@ -1,0 +1,292 @@
+.app .recogniser {
+  color: #efeaff;
+  background: linear-gradient(120deg, #312c4ec9, #141825e0);
+  border-color: #c1b0ff59;
+}
+.recogniser svg {
+  color: #a8ddff;
+  stroke-width: 2.3;
+}
+.app .recogniser:hover {
+  border-color: #e2daff99;
+  background: #423563;
+}
+.id-switch,
+.song-links,
+.shazam,
+.tempo {
+  display: flex;
+  align-items: center;
+}
+.id-switch {
+  background: #06060d80;
+  border: 1px solid #ffffff12;
+  padding: 4px;
+  border-radius: 14px;
+  gap: 4px;
+  margin-bottom: 18px;
+}
+.id-switch button {
+  flex: 1;
+  font-size: 13px;
+  min-height: 41px;
+  color: #beb9d0;
+  font-weight: 620;
+}
+.id-switch [aria-pressed="true"] {
+  background: #29273e;
+  color: #fff;
+}
+.id-card {
+  text-align: center;
+  border-radius: 20px;
+  border: 1px solid #c7beff2e;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 16%, #40306a99, transparent), #171623;
+  padding: 24px 20px 18px;
+  overflow-wrap: anywhere;
+}
+.id-disc {
+  width: 82px;
+  height: 82px;
+  background: linear-gradient(130deg, #8fe6ff, #b39bff 54%, #f69ac7);
+  margin: 6px auto 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 720;
+  color: #120e23;
+  font-size: 34px;
+  box-shadow:
+    0 0 0 8px #b9acff10,
+    0 0 0 16px #b9acff0a;
+}
+.id-disc svg {
+  width: 37px;
+  height: 37px;
+}
+.sampling .id-disc {
+  animation: listen 1.25s infinite;
+}
+@keyframes listen {
+  50% {
+    box-shadow:
+      0 0 0 16px #9cfaff18,
+      0 0 0 32px #e0daff09;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sampling .id-disc {
+    animation: none;
+  }
+}
+.id-card h3 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  font-weight: 710;
+  margin: 0 0 6px;
+}
+.id-card p {
+  font-size: 13px;
+  color: #c9c5db;
+  line-height: 1.6;
+  margin: 10px 0 16px;
+}
+.id-card p a {
+  text-decoration: underline;
+}
+.id-card .id-info {
+  color: #fbdeb8;
+  font-weight: 650;
+}
+.id-start {
+  width: 100%;
+  font-weight: 735;
+}
+.song-id small {
+  display: block;
+  font-size: 11px;
+  color: #bbb6cf;
+  margin-top: 10px;
+}
+.id-artist {
+  font-size: 17px;
+  color: #e3dbff;
+}
+.song-links {
+  gap: 20px;
+  justify-content: center;
+}
+.song-links a {
+  padding: 12px 0;
+  font-size: 13px;
+  font-weight: 660;
+  color: #c7baff;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.song-links svg {
+  width: 15px;
+  height: 15px;
+}
+.song-links a:hover {
+  text-decoration: underline;
+}
+.shazam,
+.tempo {
+  gap: 14px;
+  padding: 16px 6px;
+  font-weight: 650;
+}
+.shazam {
+  border-bottom: 1px solid var(--line);
+}
+.shazam > span {
+  flex: 1;
+}
+.shazam > svg {
+  color: #96ceff;
+}
+.shazam:hover {
+  color: #b3e2ff;
+}
+.shazam small,
+.tempo small,
+.saved-song small {
+  margin-top: 3px;
+  font-weight: 475;
+}
+.tempo {
+  justify-content: space-between;
+}
+.tempo button,
+.manual-track {
+  border: 1px solid #ffffff28;
+  border-radius: 12px;
+  color: #dbccff;
+  padding: 0 16px;
+}
+.tempo button {
+  touch-action: manipulation;
+  user-select: none;
+}
+.tempo button:active {
+  background: #4c3772;
+}
+.manual-track {
+  margin-bottom: 16px;
+}
+.manual-track summary {
+  cursor: pointer;
+  padding: 14px 0;
+}
+.manual-track form {
+  display: grid;
+  gap: 9px;
+  padding-bottom: 16px;
+}
+.song-id input {
+  width: 100%;
+  font-size: 16px;
+}
+.saved-song {
+  padding: 15px 0 6px;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.saved-song > button {
+  float: right;
+  width: 42px;
+}
+.saved-song strong {
+  font-size: 16px;
+}
+.saved-song .song-links {
+  justify-content: flex-start;
+}
+@media (max-width: 930px) {
+  .recogniser {
+    padding: 0 11px;
+    gap: 5px;
+  }
+  .app .source-actions {
+    gap: 6px;
+  }
+  .app .source-state {
+    display: none;
+  }
+  .large-controls .brand span {
+    display: none;
+  }
+}
+@media (min-width: 781px) and (max-width: 855px) {
+  .app .brand span {
+    display: none;
+  }
+}
+@media (max-width: 690px) {
+  .source-picker .silent-label,
+  .source-picker .meter {
+    display: none;
+  }
+  .app .source-picker {
+    padding: 0 9px;
+    gap: 4px;
+    text-transform: capitalize;
+  }
+  .app .recogniser {
+    padding: 0 9px;
+    gap: 4px;
+  }
+}
+.app .short-name {
+  display: none;
+}
+@media (max-width: 410px) {
+  .app .full-name {
+    display: none;
+  }
+  .app .short-name {
+    display: inline;
+  }
+  .topbar {
+    justify-content: space-between;
+  }
+  .app .topbar {
+    gap: 4px;
+  }
+  .app .tools .icon-button {
+    width: 37px;
+  }
+  .app .source-picker {
+    font-size: 11px;
+  }
+}
+@media (max-width: 374px) {
+  .app .brand {
+    display: none;
+  }
+  .app .recogniser {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .id-card {
+    padding: 20px 12px 16px;
+  }
+}
+@media (max-width: 330px) {
+  .recogniser svg {
+    display: none;
+  }
+}
+@media (max-height: 530px) {
+  .id-disc {
+    width: 54px;
+    height: 54px;
+    margin: 0 auto 14px;
+  }
+  .id-card {
+    padding: 14px;
+  }
+}

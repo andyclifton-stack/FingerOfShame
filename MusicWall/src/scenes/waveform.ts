@@ -2,24 +2,39 @@ import { common } from "./common";
 export default common +
   `
 uniform float waveform[128];
+uniform sampler2D history;
+float loadSample(float x,float row){
+ return (texture2D(history,vec2((x+.5)/128.,(row+.5)/8.)).r*255.-128.)/96.;
+}
 void main(){
- vec2 p=vUv;float at=clamp((p.x-.06)/.88,0.,.9999)*127.;int i=int(floor(at));
- float trace=mix(waveform[i],waveform[i+1],fract(at));
- float envelope=smoothstep(0.,.055,p.x)*smoothstep(1.,.945,p.x);
- float y=.52+trace*.30*envelope;
- float d=abs(p.y-y),px=1.5/resolution.y;
- vec3 tint=mix(primary,secondary,smoothstep(.1,.9,p.x));
- vec3 c=bg*(.7+.35*p.y);
- vec2 grid=abs(fract(p*vec2(32.,18.))-.5);
- float g=max(smoothstep(.475,.495,grid.x),smoothstep(.475,.495,grid.y));
- c+=secondary*g*.025;
- float core=exp(-d/max(px,.0015)),glow=exp(-d/.018)*.24;
- float sheen=.8+.2*sin(p.x*8.-time*.5);
- c+=tint*(core*(1.1+treble*.3)+glow*(.6+energy))*sheen;
- c+=highlight*pow(core,3.)*.65;
- // A restrained reflected trace below the main ribbon of light.
- float echo=abs(p.y-(.22-trace*.09));
- c+=secondary*exp(-echo/.005)*.13;
- c+=motes(point(),0.)*.12;
- gl_FragColor=vec4(finish(c),1.);
-}`;
+ vec2 p=vUv;
+ float at=clamp(p.x,0.,.99999)*127.;
+ int i=int(floor(at));
+ float edge=smoothstep(0.,.14,min(p.x,1.-p.x));
+ float t=time*.48;
+ float y=p.y-.567;
+ float v=mix(waveform[i],waveform[i+1],fract(at));
+ vec3 tint=mix(primary,secondary,.5+.5*cos(p.x*4.6+t*.45));
+ vec3 c=bg*.48+tint*.093*flare(y,5.);
+ vec2 grid=abs(fract(point()*10.+.5)-.5);
+ c+=tint*.052*exp(-length(grid)*18.);
+ // Afterimages are sampled from actual prior analysis frames (~320 ms).
+ for(int j=0;j<8;j++){
+   float age=float(j);
+   float old=loadSample(at,age);
+   float dy=y+.034*age+.034-old*edge*.4;
+   float width=.0021+.45*fwidth(dy);
+   c+=mix(secondary,primary,age/8.)*(.34-.036*age)*positive(energy*3.)*abs(old)*3.*
+     (flare(dy,1./width)+.15*flare(dy,46.));
+ }
+ float d=y-v*edge*.4;
+ float width=max(.00168,1.34/resolution.y)+.5*fwidth(d);
+ float blaze=flare(d,.77/width);
+ float spark=flare(p.x-fract(t*.69),24.);
+ c+=tint*(blaze+flare(d,48.)*(.46+.38*bass)+flare(d,11.)*.13)*(.86+.23*energy);
+ c+=highlight*sq(blaze)*(.82+.41*treble+.39*pulse);
+ c+=highlight*spark*flare(d,32.)*(.5+mids+.36*pulse);
+ c+=motes(point(),1.)*flare(y,3.)*1.6;
+ gl_FragColor=vec4(finish(expose(c)),1.);
+}
+`;
