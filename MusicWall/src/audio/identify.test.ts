@@ -1,3 +1,4 @@
+import { attemptsToday, setLookupsEnabled, lookupsEnabled } from "./lookups";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { identify, readMatch, explainError } from "./identify";
 import { BeatClock, estimateTempo } from "./tempo";
@@ -26,6 +27,11 @@ class Recorder {
 }
 beforeEach(() => {
   vi.useFakeTimers();
+  const data = new Map<string, string>();
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => data.set(k, v),
+  });
   vi.stubGlobal("window", globalThis);
   vi.stubGlobal("document", { hidden: false });
   vi.stubGlobal("navigator", {
@@ -57,6 +63,7 @@ it("records once, releases before sending and strips extra provider fields", asy
     send.mock.invocationCallOrder[0],
   );
   expect(send).toHaveBeenCalledOnce();
+  expect(attemptsToday()).toBe(1);
   const [url, opts] = send.mock.calls[0];
   expect(url).toBe("https://api.audd.io/");
   expect(opts.credentials).toBe("omit");
@@ -78,6 +85,7 @@ it("discards an unfinished clip when cancelled", async () => {
   control.abort();
   await expect(result).rejects.toMatchObject({ name: "AbortError" });
   await vi.advanceTimersByTimeAsync(12000);
+  expect(attemptsToday()).toBe(0);
   expect(stop).toHaveBeenCalledOnce();
   expect(send).not.toHaveBeenCalled();
 });
@@ -172,4 +180,50 @@ it("estimates a steady pulse and drops stale or irregular tempos", () => {
   }
   expect(result).toBe(96);
   expect(clock.sample(10, 0, false)).toBeNull();
+});
+
+it("defaults to on without starting a lookup and blocks the microphone when off", async () => {
+  expect(lookupsEnabled()).toBe(true);
+  expect(send).not.toHaveBeenCalled();
+  setLookupsEnabled(false);
+  await expect(identify(new AbortController().signal, vi.fn())).rejects.toThrow(
+    /off/,
+  );
+  expect(openMic).not.toHaveBeenCalled();
+  expect(attemptsToday()).toBe(0);
+  setLookupsEnabled(true);
+  expect(lookupsEnabled()).toBe(true);
+  expect(send).not.toHaveBeenCalled();
+});
+it("checks the stored preference again before sending a completed recording", async () => {
+  const result = expect(
+    identify(new AbortController().signal, vi.fn()),
+  ).rejects.toThrow(/off/);
+  await vi.advanceTimersByTimeAsync(3000);
+  setLookupsEnabled(false);
+  await vi.advanceTimersByTimeAsync(5000);
+  await result;
+  expect(stop).toHaveBeenCalledOnce();
+  expect(send).not.toHaveBeenCalled();
+  expect(attemptsToday()).toBe(0);
+});
+it("counts a no-match and a rejected request once each and rolls over at local midnight", async () => {
+  vi.setSystemTime(new Date(2026, 11, 18, 23, 58));
+  send.mockResolvedValueOnce({
+    ok: true,
+    json: async () => ({ status: "success", result: null }),
+  });
+  const first = identify(new AbortController().signal, vi.fn());
+  await vi.advanceTimersByTimeAsync(8000);
+  expect(await first).toBeNull();
+  expect(attemptsToday()).toBe(1);
+  send.mockResolvedValueOnce({ ok: false, status: 429 });
+  const next = expect(
+    identify(new AbortController().signal, vi.fn()),
+  ).rejects.toThrow(/limit/);
+  await vi.advanceTimersByTimeAsync(8000);
+  await next;
+  expect(attemptsToday()).toBe(2);
+  vi.setSystemTime(new Date(2026, 11, 19));
+  expect(attemptsToday()).toBe(0);
 });

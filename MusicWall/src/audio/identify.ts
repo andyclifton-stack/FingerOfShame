@@ -1,3 +1,4 @@
+import { requireEnabled, countAttempt } from "./lookups";
 export type Song = { title: string; artist: string };
 export type Phase = "permission" | "listening" | "searching";
 export const sampleSeconds = 8;
@@ -22,7 +23,7 @@ export function readMatch(data: unknown): Song | null {
       };
     }
   }
-  if ([900, 901, 902].includes(Number(error?.error_code)))
+  if ([19, 900, 901, 902, 903].includes(Number(error?.error_code)))
     throw new Error(
       "The free trial is unavailable or at its limit. Try Shazam or come back tomorrow.",
     );
@@ -123,6 +124,7 @@ export async function identify(
   progress: (phase: Phase) => void,
   activeMic?: MediaStreamTrack,
 ) {
+  requireEnabled();
   if (!navigator.onLine)
     throw new Error(
       "Song ID needs an internet connection. Your saved songs are available offline.",
@@ -165,6 +167,8 @@ export async function identify(
       ? "ogg"
       : "webm";
   form.set("file", clip, "sample." + ext);
+  requireEnabled();
+  countAttempt();
   progress("searching");
   const transfer = new AbortController();
   const cancel = () => transfer.abort();

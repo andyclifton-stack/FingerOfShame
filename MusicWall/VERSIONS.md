@@ -1,5 +1,9 @@
 # Music Wall versions
 
+## Version 6.1 • 18 December 2026
+
+Added the on-by-default manual lookup switch and local daily attempt count. Restore only MusicWall from 2b358160bd8e11903ac9e12aff736ad5031802a7 for Version 6.0. The original workspace also contains a verified version-6 checkpoint.
+
 ## Version 6 • 18 December 2026
 
 Rebuilt Liquid Light, Afterglow Tunnel, Spectrum Hall, Velvet Ribbon, Night Current, Prism Bloom, Paper Waves, Live Wire, Orbit Garden and Disco Mosaic. Added per-band peaks, waveform history, tempo estimation, tap tempo, optional online Song ID and a local searchable song list.

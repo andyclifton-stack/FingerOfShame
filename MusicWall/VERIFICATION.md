@@ -1,5 +1,9 @@
 # Music Wall verification record
 
+## Version 6.1 • 18 December 2026
+
+94 tests passed. New checks cover default-on manual lookups, blocking before permission and before upload, no attempts on cancellation, counting failed requests and no matches, and local midnight rollover. The browser retained both switch positions through reload at 375 × 812 with the attempt count at zero. No real microphone or AudD request was required.
+
 ## Version 6 • 18 December 2026
 
 91 automated tests passed. The browser rendered 234 distinct images, verified independent beat and melody changes across all 13 scenes and passed pause, 65 slider comparisons, 50 scene switches, 100 repeated layout checks, six audio codecs, Nightfall and 20 source switches. A 60-second desktop run averaged 60 fps with a 16.9 ms p95 frame interval, no frames over 100 ms, three GPU textures and one audio context.

@@ -290,3 +290,56 @@
     padding: 14px;
   }
 }
+
+.song-id .id-switch {
+  margin-bottom: 6px;
+}
+.lookup-setting {
+  width: 100%;
+  display: flex;
+  gap: 9px;
+  text-align: left;
+  align-items: center;
+  padding: 10px 3px 16px;
+  font-weight: 650;
+}
+.lookup-setting span:first-child {
+  flex: 1;
+}
+.lookup-setting small {
+  margin-top: 3px;
+  font-weight: 500;
+}
+.lookup-setting i {
+  border-radius: 24px;
+  background: #4b495d;
+  display: flex;
+  padding: 4px;
+  width: 46px;
+  flex-shrink: 0;
+}
+.lookup-setting i::after {
+  content: "";
+  background: white;
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+}
+.lookup-setting[aria-checked="true"] i {
+  background: #bcacff;
+  justify-content: flex-end;
+}
+.lookup-setting[aria-checked="true"] i::after {
+  background: #141124;
+}
+@media (max-height: 880px) {
+  .song-id .id-disc {
+    width: 58px;
+    height: 58px;
+    margin: 2px auto 18px;
+  }
+  .song-id .id-card {
+    padding: 18px 15px 15px;
+  }
+}

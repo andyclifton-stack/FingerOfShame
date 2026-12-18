@@ -1,3 +1,8 @@
+import {
+  attemptsToday,
+  lookupsEnabled,
+  setLookupsEnabled,
+} from "./audio/lookups";
 import { useEffect, useRef, useState } from "react";
 import {
   AudioLines,
@@ -109,6 +114,9 @@ export default function SongID({
   engine: AudioEngine;
   bpm: number | null;
 }) {
+  const [enabled, setEnabled] = useState(lookupsEnabled);
+  const [attempts, setAttempts] = useState(() => attemptsToday());
+  const [temporary, setTemporary] = useState(false);
   const [phase, setPhase] = useState<Phase | null>(null);
   const [left, setLeft] = useState(sampleSeconds);
   const [message, setMessage] = useState("");
@@ -129,6 +137,27 @@ export default function SongID({
     setMessage("Song ID cancelled.");
     setPhase(null);
   }
+  function toggleLookups() {
+    if (enabled) cancel();
+    setTemporary(!setLookupsEnabled(!enabled));
+    setEnabled(!enabled);
+  }
+  useEffect(() => {
+    const sync = () => {
+      const on = lookupsEnabled();
+      if (!on) cancel();
+      setEnabled(on);
+      setAttempts(attemptsToday());
+    };
+    window.addEventListener("storage", sync);
+    window.addEventListener("pageshow", sync);
+    const clock = window.setInterval(() => setAttempts(attemptsToday()), 30000);
+    return () => {
+      window.removeEventListener("storage", sync);
+      window.removeEventListener("pageshow", sync);
+      window.clearInterval(clock);
+    };
+  }, []);
   useEffect(() => {
     const hide = () => {
       if (document.hidden) cancel();
@@ -167,7 +196,7 @@ export default function SongID({
     return () => clearInterval(id);
   }, [phase]);
   async function start() {
-    if (request.current) return;
+    if (!enabled || request.current) return;
     const current = (request.current = new AbortController());
     setMessage("");
     setNotice("");
@@ -176,7 +205,10 @@ export default function SongID({
     try {
       const result = await identify(
         current.signal,
-        setPhase,
+        (next) => {
+          setPhase(next);
+          if (next === "searching") setAttempts(attemptsToday());
+        },
         engine.microphoneTrack,
       );
       if (current.signal.aborted) return;
@@ -251,96 +283,129 @@ export default function SongID({
       </div>
       {tab === "find" ? (
         <>
-          <div
-            className={"id-card " + (phase === "listening" ? "sampling" : "")}
+          <button
+            role="switch"
+            aria-checked={enabled}
+            aria-label="AudD lookups"
+            className="lookup-setting"
+            onClick={toggleLookups}
           >
-            <div className="id-disc">
-              {phase === "listening" ? (
-                left
-              ) : match ? (
-                <Disc3 />
-              ) : (
-                <AudioLines />
-              )}
-            </div>
-            <div role="status">
-              <h3>
-                {phase === "permission"
-                  ? "Allow the microphone"
-                  : phase === "listening"
-                    ? "Listening to the room…"
-                    : phase === "searching"
-                      ? "Looking for a match…"
-                      : match
-                        ? match.title
-                        : "What’s playing?"}
-              </h3>
-              {match && <div className="id-artist">{match.artist}</div>}
-              {message && <p className="id-info">{message}</p>}
-            </div>
-            {match && (
-              <>
-                <Links song={match} />
-                <button
-                  className="wide-button"
-                  disabled={!!saved}
-                  onClick={() => save(match)}
-                >
-                  {saved ? <Check /> : <Bookmark />}
-                  {saved ? "Saved" : "Save song"}
-                </button>
-              </>
-            )}
-            {phase ? (
-              <>
-                <p>
-                  {phase === "searching"
-                    ? "The clip has been sent to AudD."
-                    : "Keep this panel open. Cancel before the countdown ends to discard the clip."}
-                </p>
-                <button className="wide-button" onClick={cancel}>
-                  {phase === "searching" ? "Stop waiting" : "Cancel"}
-                </button>
-              </>
-            ) : (
-              <>
-                <p>
-                  For this lookup, Music Wall records {sampleSeconds} seconds
-                  from your microphone and sends the clip to{" "}
-                  <a
-                    href="https://docs.audd.io/"
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    AudD
-                  </a>
-                  . Nearby voices may be included. Music Wall doesn’t save the
-                  clip.
-                </p>
-                {playing ? (
+            <span>
+              AudD lookups
+              <small>
+                {attempts} {attempts === 1 ? "attempt" : "attempts"} today in
+                this browser
+              </small>
+            </span>
+            <span>{enabled ? "On" : "Off"}</span>
+            <i aria-hidden="true" />
+          </button>
+          {temporary && (
+            <p role="alert">
+              This setting lasts until you reload. Browser storage is
+              unavailable.
+            </p>
+          )}
+          {(enabled || match) && (
+            <div
+              className={"id-card " + (phase === "listening" ? "sampling" : "")}
+            >
+              <div className="id-disc">
+                {phase === "listening" ? (
+                  left
+                ) : match ? (
+                  <Disc3 />
+                ) : (
+                  <AudioLines />
+                )}
+              </div>
+              <div role="status">
+                <h3>
+                  {phase === "permission"
+                    ? "Allow the microphone"
+                    : phase === "listening"
+                      ? "Listening to the room…"
+                      : phase === "searching"
+                        ? "Looking for a match…"
+                        : match
+                          ? match.title
+                          : "What’s playing?"}
+                </h3>
+                {match && <div className="id-artist">{match.artist}</div>}
+                {message && <p className="id-info">{message}</p>}
+              </div>
+              {match && (
+                <>
+                  <Links song={match} />
                   <button
                     className="wide-button"
-                    onClick={() => engine.toggle()}
+                    disabled={!!saved}
+                    onClick={() => save(match)}
                   >
-                    Pause playback to identify room music
+                    {saved ? <Check /> : <Bookmark />}
+                    {saved ? "Saved" : "Save song"}
                   </button>
-                ) : (
-                  <button className="primary-button id-start" onClick={start}>
-                    <AudioLines size={19} />
-                    Record &amp; send {sampleSeconds} seconds
+                </>
+              )}
+              {!enabled ? null : phase ? (
+                <>
+                  <p>
+                    {phase === "searching"
+                      ? "The clip has been sent to AudD."
+                      : "Keep this panel open. Cancel before the countdown ends to discard the clip."}
+                  </p>
+                  <button className="wide-button" onClick={cancel}>
+                    {phase === "searching" ? "Stop waiting" : "Cancel"}
                   </button>
-                )}
+                </>
+              ) : (
+                <>
+                  <p>
+                    Only when you tap Record &amp; send, Music Wall sends{" "}
+                    {sampleSeconds} seconds of microphone audio to{" "}
+                    <a
+                      href="https://docs.audd.io/"
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      AudD
+                    </a>
+                    . Nearby voices may be included. Music Wall doesn’t save the
+                    clip.
+                  </p>
+                  {playing ? (
+                    <button
+                      className="wide-button"
+                      onClick={() => engine.toggle()}
+                    >
+                      Pause playback to identify room music
+                    </button>
+                  ) : (
+                    <button className="primary-button id-start" onClick={start}>
+                      <AudioLines size={19} />
+                      Record &amp; send {sampleSeconds} seconds
+                    </button>
+                  )}
+                  <small>
+                    AudD test limit · up to 10 requests a day. Your available
+                    share may vary.
+                  </small>
+                </>
+              )}
+              {activeMic && (
                 <small>
-                  Free trial · up to 10 lookups per day · no account
+                  Room visuals keep using the microphone until you stop
+                  listening.
                 </small>
-              </>
-            )}
-            {activeMic && (
-              <small>
-                Room visuals keep using the microphone until you stop listening.
-              </small>
-            )}
-          </div>
+              )}
+            </div>
+          )}
+          {!enabled && (
+            <p className="intro" role="status">
+              AudD is off. Music Wall won’t record or send a clip for Song ID.
+              Visuals, tempo and saved songs still work.
+            </p>
+          )}
           {!phase && (
             <>
               <a
@@ -351,7 +416,7 @@ export default function SongID({
               >
                 <Music2 />
                 <span>
-                  Open Shazam<small>Identify separately on the web</small>
+                  Open Shazam<small>Separate from your AudD allowance</small>
                 </span>
                 <ArrowUpRight />
               </a>

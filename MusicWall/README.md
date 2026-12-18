@@ -6,9 +6,11 @@ The original brief and version checkpoints are preserved in the development work
 
 ## Song ID and saved songs
 
+The **AudD lookups** switch in Song ID defaults to on and remembers your choice in this browser. It permits manual searches only. Turning it off stops an unfinished recording and blocks new searches. A request already sent cannot be recalled. The local count shows attempts since local midnight, including misses and failed requests. It cannot tell you the provider’s remaining allowance. Normal playback and visualisation use no requests.
+
 Open **Song ID** or launch the installed shortcut where supported. Tap **Record & send 8 seconds** for one online lookup. Allow microphone access and stay on the screen. Nearby voices may be captured. Cancel during the countdown to discard the sample. Music Wall stops its temporary microphone track before sending the clip to [AudD](https://docs.audd.io/). The app keeps no recording. An independent room visualisation can continue listening. Shared tabs and audio files are never sent.
 
-This personal preview uses AudD’s limited public test mode, up to ten lookups a day. Availability can vary. There is no private API key, subscription or automatic retry. Recognising live performances, remixes and noisy recordings can be unreliable. **Open Shazam** runs separately and does not return results to Music Wall.
+This personal preview uses AudD’s limited public test mode, capped at ten requests a day. There is no guarantee of ten per person. There is no private API key, subscription or automatic retry. Recognising live performances, remixes and noisy recordings can be unreliable. **Open Shazam** runs separately and does not return results to Music Wall.
 
 Save matches or add songs manually. Search, remove and export the list in **Saved songs**. Only artist, title and date are saved in this browser. Export before clearing site data. Spotify and YouTube links search for the song when opened. The tempo display estimates steady beats from the visualiser source. Tap in time at least four times to measure a different beat.
 
