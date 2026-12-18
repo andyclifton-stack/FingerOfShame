@@ -1,5 +1,12 @@
 # Music Wall versions
 
+## Version 5 • 18 December 2026
+
+Adds a full-bleed stage, thumbnail strip, favourite tours, drag-and-drop audio, Nightfall, artwork downloads and three new shader scenes with nine palettes. Version 4 settings are copied forward on first launch. Saved looks, audio routing and the installation path remain compatible.
+
+**Rollback to Version 4** uses the MusicWall directory at commit 65ad3f94b18be423ed130ff8ce6054174fd06740. Restore only that directory, the Music Wall listing and its hub.js cache version, leaving other apps and newer hub changes intact. Run the tests and build, then publish through the existing workflow. The original development workspace also has a verified local snapshot in checkpoints/version-4. A rollback restores the older settings key. Export any new looks before reverting and keep the export for Version 5.
+
+
 ## Version 1 — approved baseline
 
 Andy approved the original version on 9 October 2026 and asked to be able to say **“reverse back to version 1.”** That phrase means restore this checkpoint, not attempt to approximate its appearance.

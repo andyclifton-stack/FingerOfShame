@@ -1,4 +1,18 @@
-# Verification record — 9 October 2026
+# Music Wall verification record
+
+## Version 5 • 18 December 2026
+
+81 unit tests and 2 existing hub tests passed. Browser checks covered 234 distinct rendered combinations, beat and melody response, pause, five independent effect controls across 13 scenes, stable renderer resources after 50 switches, six audio formats, muted Nightfall playback and 20 source switches. Checked desktop, 390 × 844, 320 × 640 and 844 × 390 layouts, favourite tour controls and saved looks after reload. A 60-second browser run at 1280 × 720 averaged 60 fps with two GPU textures and one audio context. Real microphone permissions, browser sharing, physical Samsung installation and TV playback still need on-device checks.
+
+## Earlier releases
+
+## Published Version 4 — 9 October 2026
+
+- Published to [Music Wall](https://fingergame.co.uk/FingerOfShame/MusicWall/) after explicit user approval. Commit `5be8a4e537b5ec249126f2f3b47e6845e1f29578`; [GitHub Pages deployment succeeded](https://github.com/andyclifton-stack/FingerOfShame/actions/runs/37947533302).
+- A fresh release checkout passed all 75 Music Wall tests, both existing hub tests and the production build. All 21 prior hub entries remain unchanged. Only MusicWall, its hub entry/cache version and additive workflow steps were committed; unrelated working-copy files were excluded.
+- Built-in browser verified the live Apps filter/search and followed its Music Wall entry. All ten scenes are listed; Customise reported ready for offline use. The live HTTPS bundle exactly matches the tested build; manifest, service worker and icons return 200. Installation remains scoped to the MusicWall subdirectory.
+- Live portrait 390×844 and landscape 844×390 viewport simulations had no horizontal overflow; tour timing is reachable through its visible control. Reload succeeded with no console errors. This is browser simulation, not a physical Samsung test. Physical installation, microphone and device performance remain for the user's phone test.
+- Evidence: `test-results/music-wall-live-hub.png`, `test-results/music-wall-live-phone.png`, `release/publication.json`. Earlier statements that publication was only staged describe the pre-publication checks and are superseded by this section.
 
 ## Version 4 — continuous response, tour timing and two new scenes
 

@@ -1,3 +1,5 @@
+import { nightfall } from "./audio/nightfall";
+import SceneStrip from "./SceneStrip";
 import {
   useEffect,
   useRef,
@@ -7,25 +9,21 @@ import {
   type ReactNode,
 } from "react";
 import {
-  AudioLines,
+  SlidersHorizontal,
+  EyeOff,
+  Camera,
+  Maximize,
   ArrowUpRight,
   Check,
   ChevronDown,
-  ChevronLeft,
-  ChevronRight,
   Download,
-  Expand,
   Heart,
-  Headphones,
-  LayoutGrid,
   Mic,
   Monitor,
-  MoreHorizontal,
   Music2,
   Pause,
   Play,
   Plus,
-  Radio,
   Repeat,
   Settings2,
   ShieldCheck,
@@ -33,10 +31,8 @@ import {
   SkipForward,
   Sparkles,
   Square,
-  Sun,
   Upload,
   Volume2,
-  Waves,
   X,
   Trash2,
   Pencil,
@@ -139,6 +135,7 @@ export default function App() {
   const [engine] = useState(() => new AudioEngine());
   const [, refresh] = useState(0);
   const [panel, setPanel] = useState<Panel>(null);
+  const [dragging, setDragging] = useState(false);
   const [paused, setPaused] = useState(false);
   const [theatre, setTheatre] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
@@ -148,6 +145,7 @@ export default function App() {
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [graphicsError, setGraphicsError] = useState("");
   const [notice, setNotice] = useState("");
+  const demoId = useRef("");
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [calibrating, setCalibrating] = useState(false);
   const [imported, setImported] = useState<Store | null>(null);
@@ -174,6 +172,28 @@ export default function App() {
   const reduced =
     s.reduced === "on" || (s.reduced === "system" && systemReduced);
   const viewing = theatre || fullscreen;
+  const touring = s.automatic ? s.autoCycle : s.rotation;
+  const hideControls = () => {
+    setPanel(null);
+    if (document.activeElement instanceof HTMLElement)
+      document.activeElement.blur();
+    setTheatre(true);
+    setHidden(true);
+  };
+  const snapshot = () => {
+    const canvas = document.querySelector<HTMLCanvasElement>(".artwork");
+    if (!canvas || graphicsError) return setNotice("Artwork unavailable");
+    canvas.toBlob((blob) => {
+      if (!blob) return setNotice("Could not save artwork");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = scene.name + " - " + palette.name + ".png";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    });
+  };
+
   const state = engine.state;
   const capturing =
     (state.kind === "mic" || state.kind === "tab") &&
@@ -214,15 +234,20 @@ export default function App() {
   const choose = (id: SceneId) => {
     patch({
       scene: id,
-      palette: s.palettes[id] ?? 0,
+      palette: latest.current.palettes[id] ?? 0,
       rotation: false,
       autoCycle: false,
     });
+  };
+  const stepScene = (step: number) => {
+    const index = scenes.findIndex((item) => item.id === latest.current.scene);
+    choose(scenes[(index + step + scenes.length) % scenes.length].id);
   };
   const changePalette = (n: number) =>
     patch({
       palette: n,
       palettes: { ...s.palettes, [s.scene]: n },
+      rotation: false,
       autoCycle: false,
     });
   const advance = useCallback((scene: SceneId, palette: number) => {
@@ -327,6 +352,25 @@ export default function App() {
         )
       )
         return;
+      if (
+        !panel &&
+        e.code === "Space" &&
+        engine.state.kind === "files" &&
+        !(e.target as HTMLElement).matches("button")
+      ) {
+        e.preventDefault();
+        engine.toggle();
+      }
+      if (!panel && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+        e.preventDefault();
+        stepScene(e.key === "ArrowLeft" ? -1 : 1);
+      }
+      if (!panel && e.key.toLowerCase() === "h") {
+        if (theatre) setTheatre(false);
+        else hideControls();
+      }
+      if (!panel && e.key.toLowerCase() === "p")
+        changePalette((s.palette + 1) % 3);
       if (e.key.toLowerCase() === "f") {
         e.preventDefault();
         void fullscreenToggle();
@@ -342,7 +386,7 @@ export default function App() {
     };
     window.addEventListener("keydown", key);
     return () => window.removeEventListener("keydown", key);
-  }, [engine]);
+  }, [engine, panel, s, theatre]);
   useEffect(() => {
     const tick = window.setInterval(() => {
       if (!viewing || panel || document.hidden) return;
@@ -363,6 +407,7 @@ export default function App() {
       return;
     }
     const el = panelRef.current;
+    el?.querySelector(".panel-content")?.scrollTo(0, 0);
     el?.querySelector<HTMLElement>("button")?.focus();
     const trap = (e: KeyboardEvent) => {
       if (e.key !== "Tab" || !el) return;
@@ -480,7 +525,7 @@ export default function App() {
           (files.length === 1 ? "" : "s") +
           " added to your queue",
       );
-    setPanel("source");
+    setPanel(null);
   };
   const download = () => {
     const blob = new Blob([JSON.stringify(store, null, 2)], {
@@ -555,6 +600,7 @@ export default function App() {
       automatic: look.automatic,
       autoCycle: false,
     });
+    setPanel(null);
     setNotice("Now showing " + look.name);
   };
   const toggleFavourite = (id: SceneId) =>
@@ -567,21 +613,31 @@ export default function App() {
     state.status === "active" && state.kind === "mic"
       ? "Listening to your microphone"
       : state.message;
+  const playingSample =
+    state.kind === "files" && demoId.current === engine.queue[engine.index]?.id;
   const sourceName = {
     demo: "Demo",
     mic: "Microphone",
-    files: "Local files",
+    files: playingSample ? "Nightfall" : "Local files",
     tab: "Browser tab",
   }[state.kind];
   const reveal = () => {
     activity.current = performance.now();
     setHidden(false);
+    if (hidden) setTheatre(false);
   };
+  useEffect(() => {
+    if (
+      state.status === "error" ||
+      (state.kind !== "demo" && state.status === "idle")
+    )
+      setNotice(state.message);
+  }, [state.status, state.kind, state.message]);
   const panelTitles = {
     source: "Music source",
     scene: "Choose a scene",
     mood: "Automatic & tour",
-    looks: "Your favourite moments",
+    looks: "Saved looks",
     settings: "Customise",
   };
   return (
@@ -593,8 +649,31 @@ export default function App() {
         (s.large ? " large-controls" : "") +
         (hidden && viewing ? " controls-hidden" : "")
       }
-      onPointerMove={reveal}
+      onDragOver={(e) => {
+        e.preventDefault();
+        if (e.dataTransfer.types.includes("Files")) setDragging(true);
+      }}
+      onDragLeave={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null))
+          setDragging(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragging(false);
+        reveal();
+        const files = Array.from(e.dataTransfer.files).filter(
+          (f) =>
+            f.type.startsWith("audio/") ||
+            /\.(mp3|wav|ogg|flac|aac|m4a|opus)$/i.test(f.name),
+        );
+        if (files.length) receiveFiles(files);
+        else setNotice("Drop audio files to play them");
+      }}
+      onPointerMove={(e) => {
+        if (e.pointerType === "mouse") reveal();
+      }}
       onPointerDownCapture={(e) => {
+        consumeClick.current = false;
         if (hidden && viewing) {
           consumeClick.current = true;
           e.preventDefault();
@@ -611,195 +690,95 @@ export default function App() {
       }}
     >
       <header className="topbar chrome">
-        <a className="brand" href="./" aria-label="Music Wall home">
-          <AudioLines />
-          <span>
-            music wall<span className="brand-dot">.</span>
-          </span>
-        </a>
-        <span className="brand-note">A LITTLE SPACE TO FEEL YOUR SOUND</span>
-        <div className="top-actions">
-          <span className="private">
-            <ShieldCheck size={14} /> On your device. Just for you.
-          </span>
-          {install && (
-            <button
-              className="text-button"
-              onClick={async () => {
-                await install.prompt();
-                await install.userChoice;
-                setInstall(null);
-              }}
-            >
-              <Download size={15} /> Install
-            </button>
-          )}
-        </div>
-      </header>
-      <main className="stage">
-        <Artwork
-          settings={s}
-          editing={panel !== null}
-          paused={paused}
-          reduced={reduced}
-          engine={engine}
-          onPreviews={setPreviews}
-          onError={setGraphicsError}
-          onLevel={setLevel}
-          onAtmosphere={setAtmosphere}
-          onAdvance={advance}
-        />
-        <div className="stage-shade" />
-        <div className="stage-top chrome">
-          <span className="eyebrow">
-            <span className="tiny-dot" /> THE LISTENING ROOM{" "}
-            <span className="divider">/</span>{" "}
-            {String(scenes.indexOf(scene) + 1).padStart(2, "0")} —{" "}
-            {String(scenes.length).padStart(2, "0")}
-          </span>
-          <div className="stage-actions">
-            <IconButton
-              label={
-                s.favourites.includes(s.scene)
-                  ? "Unfavourite scene"
-                  : "Favourite scene"
-              }
-              active={s.favourites.includes(s.scene)}
-              onClick={() => toggleFavourite(s.scene)}
-            >
-              <Heart
-                size={17}
-                fill={s.favourites.includes(s.scene) ? "currentColor" : "none"}
-              />
-            </IconButton>
-            <IconButton
-              label={paused ? "Resume visuals" : "Pause visuals"}
-              active={paused}
-              onClick={() => setPaused((v) => !v)}
-            >
-              {paused ? <Play size={17} /> : <Pause size={17} />}
-            </IconButton>
-          </div>
-        </div>
-        <div className="scene-caption chrome">
-          <div className="scene-tag">{scene.tag}</div>
-          <h1>{scene.name}</h1>
-          <p className="scene-description">{scene.description}</p>
-          <div className="palette-inline">
-            {scene.palettes.map((p, i) => (
-              <button
-                key={p.name}
-                title={p.name}
-                aria-label={"Use " + p.name + " palette"}
-                aria-pressed={i === s.palette}
-                className={"palette-dot " + (i === s.palette ? "selected" : "")}
-                onClick={() => changePalette(i)}
-                style={{
-                  background:
-                    "linear-gradient(130deg," +
-                    p.colors.slice(1).join(",") +
-                    ")",
-                }}
-              />
-            ))}
-            <span>{palette.name}</span>
-          </div>
-        </div>
-        <div className="scene-navigation chrome">
-          <IconButton
-            label="Previous scene"
-            onClick={() =>
-              choose(
-                scenes[
-                  (scenes.indexOf(scene) + scenes.length - 1) % scenes.length
-                ].id,
-              )
-            }
-          >
-            <ChevronLeft />
-          </IconButton>
-          <IconButton
-            label="Next scene"
-            onClick={() =>
-              choose(scenes[(scenes.indexOf(scene) + 1) % scenes.length].id)
-            }
-          >
-            <ChevronRight />
-          </IconButton>
-        </div>
-        {graphicsError && (
-          <div className="graphics-error" role="alert">
-            <Monitor />
-            <h2>Let’s bring the artwork back</h2>
-            <p>{graphicsError}</p>
-            <button onClick={() => location.reload()}>Reload Music Wall</button>
-          </div>
-        )}
-      </main>
-      <div className="bottom-area chrome">
-        <div className="session-row">
-          {(state.kind === "demo" ||
-            (state.kind === "mic" && state.status === "idle")) && (
-            <button
-              className="start-listening"
-              onClick={() => void engine.capture("mic")}
-            >
-              <Mic size={15} /> Start listening
-            </button>
-          )}
-          <button
-            className={"source-badge " + (capturing ? "listening" : "")}
-            onClick={() => open("source")}
-          >
-            <span
-              className={
-                "status-dot " +
-                (capturing && level >= 0.015 ? "sound-present" : "")
-              }
+        <div className="brand">
+          <svg width="38" height="36" viewBox="0 0 38 36" aria-hidden="true">
+            <defs>
+              <linearGradient id="sound" x1="0" y1="0" x2="1" y2=".6">
+                <stop stopColor="#86deff" />
+                <stop offset=".5" stopColor="#ad86ff" />
+                <stop offset="1" stopColor="#ff91cd" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M4 16v6M10 10v16M16 4v28M22 13v11M28 7v21M34 14v7"
+              stroke="url(#sound)"
+              strokeWidth="4"
+              strokeLinecap="round"
             />
-            {state.kind === "demo"
-              ? state.message
-              : sourceName +
-                " · " +
-                (state.status === "active"
-                  ? state.kind === "mic"
-                    ? "Listening"
-                    : state.kind === "files"
-                      ? "Playing"
-                      : "Sharing"
+          </svg>
+          <span>Music Wall</span>
+        </div>
+        <div className="source-actions">
+          <button
+            className="pill source-picker"
+            onClick={() => open("source")}
+            title="Music source"
+            aria-label={"Music source: " + activeMessage}
+          >
+            <span className="meter" aria-hidden="true">
+              {[0.5, 0.85, 1.1, 0.7, 0.4].map((n, i) => (
+                <i
+                  key={i}
+                  style={{ height: 3 + Math.min(17, level * 26) * n }}
+                />
+              ))}
+            </span>
+            {state.kind === "demo" ? "Silent demo" : sourceName}
+            {state.kind !== "demo" && state.status !== "active" && (
+              <span className="source-state">
+                {" "}
+                ·{" "}
+                {state.status === "starting"
+                  ? "Connecting"
                   : state.status === "paused"
                     ? "Paused"
-                    : state.status === "starting"
-                      ? "Connecting"
-                      : "Stopped")}
-            <ChevronDown size={12} />
+                    : "Stopped"}
+              </span>
+            )}
+            <ChevronDown size={15} />
           </button>
-          {capturing && (
-            <button className="stop-button" onClick={() => engine.stop()}>
-              <Square size={11} fill="currentColor" />
-              {state.kind === "mic" ? "Stop listening" : "Stop sharing"}
-            </button>
-          )}
-          {paused && (
-            <span className="small-status">
-              Visuals paused · audio unchanged
-            </span>
-          )}
-          {s.automatic && <span className="director-status">Automatic on</span>}
-          {(s.automatic || s.rotation) && (
+          {capturing ? (
             <button
-              className="text-button tour-control"
-              onClick={() => open(s.automatic ? "mood" : "scene")}
+              className="pill stop-button"
+              onClick={() => engine.stop()}
+              aria-label={
+                state.kind === "mic" ? "Stop listening" : "Stop sharing"
+              }
             >
-              <Repeat size={13} />{" "}
-              {s.automatic
-                ? s.autoCycle
-                  ? `Tour · ${s.interval < 60 ? s.interval + " sec" : s.interval / 60 + " min"} · Edit`
-                  : "Scene held · Tour settings"
-                : "Tour settings"}
+              <Square size={13} fill="currentColor" />
+              <span>
+                {state.kind === "mic" ? "Stop listening" : "Stop sharing"}
+              </span>
+            </button>
+          ) : (
+            <button
+              className="pill listen"
+              aria-label="Start listening"
+              title="Start listening with microphone"
+              onClick={() => void engine.capture("mic")}
+            >
+              <Mic size={17} />
+              <span>Start listening</span>
             </button>
           )}
         </div>
+        <div className="tools">
+          <IconButton label="Saved looks" onClick={() => open("looks")}>
+            <Bookmark />
+          </IconButton>
+          <IconButton label="Customise" onClick={() => open("settings")}>
+            <SlidersHorizontal />
+            {needRefresh && <i className="update-dot" />}
+          </IconButton>
+          <IconButton
+            label={fullscreen ? "Exit fullscreen" : "Fullscreen"}
+            onClick={() => void fullscreenToggle()}
+          >
+            {fullscreen ? <Minimize /> : <Maximize />}
+          </IconButton>
+        </div>
+      </header>
+      <div className="player chrome">
         {state.kind === "files" && engine.queue.length > 0 && (
           <div className="transport">
             <div className="transport-name">
@@ -871,81 +850,145 @@ export default function App() {
             </button>
           </div>
         )}
-        <nav className="dock" aria-label="Viewing controls">
-          <button
-            className={panel === "source" ? "selected" : ""}
-            onClick={() => open("source")}
-          >
-            <Headphones />
-            <span>Music source</span>
-            <ChevronDown className="chevron" />
-          </button>
-          <button
-            className={
-              "automatic-control " +
-              (s.automatic ? "enabled " : "") +
-              (panel === "mood" ? "selected" : "")
-            }
-            onClick={() => open("mood")}
-          >
-            <Sparkles />
-            <span>
-              Automatic <small>{s.automatic ? "On" : "Off"}</small>
-            </span>
-            <ChevronDown className="chevron" />
-          </button>
-          <button
-            className={panel === "scene" ? "selected" : ""}
-            onClick={() => open("scene")}
-          >
-            <LayoutGrid />
-            <span>Scenes</span>
-          </button>
-          <button
-            className={
-              panel === "settings" || panel === "looks" ? "selected" : ""
-            }
-            onClick={() => open("settings")}
-          >
-            <Settings2 />
-            <span>Customise</span>
-          </button>
-          <button onClick={() => void fullscreenToggle()}>
-            {fullscreen ? <Minimize /> : <Expand />}
-            <span>{fullscreen ? "Exit" : "Fullscreen"}</span>
-          </button>
-          <button
-            className="hide-interface-control"
-            onClick={() => {
-              setTheatre((v) => !v);
-              setHidden(false);
-            }}
-          >
-            <Monitor />
-            <span>{theatre ? "Show interface" : "Hide interface"}</span>
-          </button>
-        </nav>
-        <footer>
-          <span>Ten scenes. Endless ways to feel it.</span>
-          <span>
-            {offlineReady ? "READY TO GO OFFLINE" : "PERSONAL EDITION"}{" "}
-            <span className="footer-dot">·</span> MUSIC WALL
-          </span>
-        </footer>
       </div>
-      {viewing && hidden && (
-        <button
-          className="reveal-control"
-          onClick={reveal}
-          aria-label="Show viewing controls"
-        >
-          <AudioLines size={18} />
-          {capturing ? (
-            <span>Listening · Show controls</span>
-          ) : (
-            <span>Show controls</span>
-          )}
-        </button>
+      <main className="stage">
+        <Artwork
+          settings={s}
+          editing={panel !== null}
+          paused={paused}
+          reduced={reduced}
+          engine={engine}
+          onPreviews={setPreviews}
+          onError={setGraphicsError}
+          onLevel={setLevel}
+          onAtmosphere={setAtmosphere}
+          onAdvance={advance}
+        />
+        {graphicsError && (
+          <div className="graphics-error" role="alert">
+            <Monitor />
+            <h2>Let’s bring the artwork back</h2>
+            <p>{graphicsError}</p>
+            <button onClick={() => location.reload()}>Reload Music Wall</button>
+          </div>
+        )}
+        <div className="shade chrome" />
+      </main>
+      <div className="bottom-area chrome">
+        <div className="console">
+          <div className="caption">
+            <div className="number">
+              <i /> Scene {String(scenes.indexOf(scene) + 1).padStart(2, "0")}{" "}
+              <span>/ {scenes.length}</span>
+            </div>
+            <div className="title">
+              <h1 aria-live="polite">{scene.name}</h1>
+              <IconButton
+                label={
+                  s.favourites.includes(scene.id)
+                    ? "Unfavourite scene"
+                    : "Favourite scene"
+                }
+                active={s.favourites.includes(scene.id)}
+                onClick={() => toggleFavourite(scene.id)}
+              >
+                <Heart
+                  fill={
+                    s.favourites.includes(scene.id) ? "currentColor" : "none"
+                  }
+                />
+              </IconButton>
+            </div>
+            <div className="palettes">
+              {scene.palettes.map((p, i) => (
+                <button
+                  key={p.name}
+                  title={p.name}
+                  aria-label={"Use " + p.name + " palette"}
+                  aria-pressed={s.palette === i}
+                  onClick={() => changePalette(i)}
+                >
+                  <i
+                    style={{
+                      background:
+                        "linear-gradient(130deg," +
+                        p.colors.slice(1).join(",") +
+                        ")",
+                    }}
+                  />
+                </button>
+              ))}
+              <span>{palette.name}</span>
+            </div>
+          </div>
+          <div className="controls">
+            {paused && (
+              <span className="paused-indicator" role="status">
+                Visuals paused
+              </span>
+            )}
+            <button
+              className={"tour pill " + (touring ? "enabled" : "")}
+              onClick={() => open("mood")}
+              title="Automatic & tour"
+            >
+              <Sparkles size={17} />
+              <span>{touring ? "Auto tour" : "Tour off"}</span>
+              {touring && (
+                <small>
+                  ·{" "}
+                  {s.interval < 60
+                    ? s.interval + " sec"
+                    : s.interval / 60 + " min"}
+                </small>
+              )}
+              <ChevronDown size={14} />
+            </button>
+            <div
+              className="nav-group"
+              aria-label="Visual controls"
+              role="group"
+            >
+              <IconButton label="Previous scene" onClick={() => stepScene(-1)}>
+                <SkipBack fill="currentColor" />
+              </IconButton>
+              <IconButton
+                label={paused ? "Resume visuals" : "Pause visuals"}
+                onClick={() => setPaused(!paused)}
+              >
+                {paused ? (
+                  <Play fill="currentColor" />
+                ) : (
+                  <Pause fill="currentColor" />
+                )}
+              </IconButton>
+              <IconButton label="Next scene" onClick={() => stepScene(1)}>
+                <SkipForward fill="currentColor" />
+              </IconButton>
+            </div>
+            <div className="view-tools">
+              <IconButton label="Save artwork as PNG" onClick={snapshot}>
+                <Camera />
+              </IconButton>
+              <IconButton label="Hide interface" onClick={hideControls}>
+                <EyeOff />
+              </IconButton>
+            </div>
+          </div>
+        </div>
+        <SceneStrip
+          settings={s}
+          previews={previews}
+          choose={choose}
+          browse={() => open("scene")}
+          reduced={reduced}
+        />
+      </div>
+      {dragging && (
+        <div className="drop">
+          <Music2 />
+          Drop audio files to play
+        </div>
       )}
       {panel && (
         <>
@@ -959,9 +1002,6 @@ export default function App() {
           >
             <div className="panel-heading">
               <div>
-                <span className="eyebrow">
-                  MUSIC WALL / {panel.toUpperCase()}
-                </span>
                 <h2 id="panel-title">{panelTitles[panel]}</h2>
               </div>
               <IconButton label="Close panel" onClick={() => setPanel(null)}>
@@ -972,21 +1012,54 @@ export default function App() {
               {panel === "source" && (
                 <>
                   <p className="intro">
-                    Choose what moves your artwork. Your sound stays right here,
-                    on your device.
+                    Choose an input or drop audio files anywhere to play them.
+                    Audio stays on this device.
                   </p>
                   <div className="source-options">
+                    <button
+                      className={
+                        "source-option sample" +
+                        (playingSample ? " chosen" : "")
+                      }
+                      onClick={() => {
+                        let index = engine.queue.findIndex(
+                          (track) => track.id === demoId.current,
+                        );
+                        if (index < 0) {
+                          index = engine.queue.length;
+                          engine.addFiles([nightfall()]);
+                          demoId.current = engine.queue[index].id;
+                        }
+                        if (playingSample) engine.seek(0);
+                        void engine.play(index);
+                        setPanel(null);
+                      }}
+                    >
+                      <Play fill="currentColor" />
+                      <span>
+                        <strong>Play Nightfall</strong>
+                        <small>
+                          Original synth track · 40 seconds · works offline
+                        </small>
+                      </span>
+                      {playingSample && <Check size={17} />}
+                    </button>
                     <button
                       className={
                         "source-option " +
                         (state.kind === "demo" ? "chosen" : "")
                       }
-                      onClick={() => engine.demo()}
+                      onClick={() => {
+                        engine.demo();
+                        setPanel(null);
+                      }}
                     >
                       <Sparkles />
                       <span>
-                        <strong>Just exploring</strong>
-                        <small>A silent demo. No microphone needed.</small>
+                        <strong>Silent demo</strong>
+                        <small>
+                          Simulated rhythm without microphone access.
+                        </small>
                       </span>
                       {state.kind === "demo" && <Check size={17} />}
                     </button>
@@ -1007,7 +1080,9 @@ export default function App() {
                     <button
                       className={
                         "source-option " +
-                        (state.kind === "files" ? "chosen" : "")
+                        (state.kind === "files" && !playingSample
+                          ? "chosen"
+                          : "")
                       }
                       onClick={() => audioInput.current?.click()}
                     >
@@ -1232,7 +1307,8 @@ export default function App() {
               {panel === "scene" && (
                 <>
                   <p className="intro">
-                    Ten different worlds. Find somewhere you want to stay.
+                    Choose a scene to hold it. Tap the heart to add it to your
+                    favourites.
                   </p>
                   <div className="scene-grid">
                     {scenes.map((item, i) => (
@@ -1320,7 +1396,7 @@ export default function App() {
                       </label>
                       <h3>
                         {s.autoCycle
-                          ? "Automatic is touring all ten scenes"
+                          ? "Automatic tour is on"
                           : "Staying on this scene"}
                       </h3>
                       <p className="hint">
@@ -1353,7 +1429,7 @@ export default function App() {
                         </label>
                       </div>
                       <p className="hint">
-                        Rotate through your favourite scenes, or all ten if none
+                        Rotate through your favourite scenes, or all 13 if none
                         are favourited.
                       </p>
                       <label className="field-label">
@@ -1385,8 +1461,8 @@ export default function App() {
               {panel === "mood" && (
                 <>
                   <p className="intro">
-                    Let the music lead. Beats add impact; melodies keep things
-                    flowing. The atmosphere changes gradually.
+                    Automatic adjusts the effects as the music changes. Switch
+                    on the tour to change scenes too.
                   </p>
                   <label className="setting-row prominent-toggle">
                     <span>
@@ -1404,13 +1480,22 @@ export default function App() {
                     </span>
                   </label>
                   <label className="setting-row">
-                    <span>Cycle scenes and colours</span>
+                    <span>
+                      {s.automatic
+                        ? "Cycle scenes and colours"
+                        : "Cycle favourite scenes"}
+                    </span>
                     <span className="toggle">
                       <input
                         type="checkbox"
-                        checked={s.autoCycle}
-                        disabled={!s.automatic}
-                        onChange={(e) => patch({ autoCycle: e.target.checked })}
+                        checked={touring}
+                        onChange={(e) =>
+                          patch(
+                            s.automatic
+                              ? { autoCycle: e.target.checked }
+                              : { rotation: e.target.checked },
+                          )
+                        }
                       />
                       <span />
                     </span>
@@ -1430,11 +1515,31 @@ export default function App() {
                     </select>
                   </label>
                   <p className="hint">
-                    All ten scenes, with a new palette on each visit. Changes
-                    wait up to two seconds for a beat. The tour timer pauses
-                    while music is quiet or a panel is open; the artwork keeps
-                    responding.
+                    {!s.automatic
+                      ? "Your favourite scenes rotate at the selected interval. With no favourites, all scenes play."
+                      : "Colours change on each visit. Scene changes wait up to two seconds for a beat. The timer pauses when quiet or editing."}
                   </p>
+                  {s.automatic && (
+                    <label className="setting-row">
+                      <span>Tour favourites only ({s.favourites.length})</span>
+                      <span className="toggle">
+                        <input
+                          type="checkbox"
+                          checked={s.tourFavourites}
+                          onChange={(e) =>
+                            patch({ tourFavourites: e.target.checked })
+                          }
+                        />
+                        <span />
+                      </span>
+                    </label>
+                  )}
+                  {s.automatic && s.tourFavourites && !s.favourites.length && (
+                    <p className="hint">
+                      Heart a scene to start your selection. Until then, all
+                      scenes will play.
+                    </p>
+                  )}
                   <div className="direction-card">
                     <Sparkles size={22} />
                     <div>
@@ -1653,8 +1758,7 @@ export default function App() {
               {panel === "settings" && (
                 <>
                   <p className="intro">
-                    Make the music feel right. Start with intensity, then
-                    explore the details if you want to.
+                    Adjust how strongly the artwork responds to your music.
                   </p>
                   <Slider
                     label="Intensity"
@@ -1853,12 +1957,11 @@ export default function App() {
                     <button
                       className="wide-button"
                       onClick={() => {
-                        setTheatre((v) => !v);
-                        setPanel(null);
+                        hideControls();
                       }}
                     >
                       <Monitor size={16} />
-                      {theatre ? "Show interface" : "Hide interface"}
+                      Hide interface
                     </button>
                     <button
                       className="wide-button"
@@ -1871,6 +1974,10 @@ export default function App() {
                       {paused ? "Resume visuals" : "Pause visuals"}
                     </button>
                   </div>
+                  <button className="wide-button" onClick={snapshot}>
+                    <Camera size={17} />
+                    Save artwork as PNG
+                  </button>
                   <h3>Take your looks with you</h3>
                   <div className="two-buttons">
                     <button onClick={download}>
@@ -1908,6 +2015,18 @@ export default function App() {
                       </button>
                     </div>
                   )}
+                  {install && (
+                    <button
+                      className="text-button"
+                      onClick={async () => {
+                        await install.prompt();
+                        await install.userChoice;
+                        setInstall(null);
+                      }}
+                    >
+                      <Download size={15} /> Install
+                    </button>
+                  )}
                   <div className="offline-card">
                     <ShieldCheck size={20} />
                     <div>
@@ -1918,8 +2037,8 @@ export default function App() {
                       </strong>
                       <p>
                         {offlineReady
-                          ? "All ten scenes are saved on this device. Local files and demo work without a connection."
-                          : "Open the installed or production app online once to cache all ten scenes. Browser data must remain available."}
+                          ? "All 13 scenes are saved on this device. Local files and demo work without a connection."
+                          : "Open the installed or production app online once to cache all 13 scenes. Browser data must remain available."}
                       </p>
                     </div>
                   </div>
@@ -1935,13 +2054,13 @@ export default function App() {
                     </button>
                   )}
                   <p className="hint">
-                    To install: use Install above, or your browser’s “Install
-                    app” / “Add to Home screen” menu. On TV, connect your
-                    computer and use fullscreen. Your phone is a separate
-                    visualiser, not a remote.
+                    Use your browser’s “Install app” / “Add to Home screen”
+                    menu. On TV, connect your computer and use fullscreen. Your
+                    phone is a separate visualiser, not a remote.
                   </p>
                   <p className="shortcut-help">
-                    F — fullscreen · V — pause visuals · S — stop listening
+                    ← → scenes · P palette · H hide controls · F fullscreen · V
+                    pause visuals · S stop listening
                   </p>
                 </>
               )}

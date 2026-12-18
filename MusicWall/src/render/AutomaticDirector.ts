@@ -133,7 +133,11 @@ export class AutomaticDirector {
       !f.silent &&
       ((ready && beat && consistent) || this.sceneAge >= s.interval + 2)
     ) {
-      const scene = sceneIds[(sceneIds.indexOf(s.scene) + 1) % sceneIds.length];
+      const pool =
+        s.tourFavourites && s.favourites.length
+          ? sceneIds.filter((id) => s.favourites.includes(id))
+          : sceneIds;
+      const scene = pool[(pool.indexOf(s.scene) + 1) % pool.length];
       next = {
         scene,
         palette: ((s.palettes[scene] ?? 0) + 1) % 3,

@@ -1,3 +1,4 @@
+import { scenes } from "./scenes";
 import type {
   Settings,
   Store,
@@ -5,20 +6,9 @@ import type {
   SavedLook,
   SceneId,
 } from "./types";
-export const sceneIds: SceneId[] = [
-  "velvet",
-  "liquid",
-  "tunnel",
-  "disco",
-  "paper",
-  "orbit",
-  "prism",
-  "night",
-  "spectrum",
-  "waveform",
-];
+export const sceneIds: SceneId[] = scenes.map((s) => s.id);
 export const defaults: Settings = {
-  scene: "velvet",
+  scene: "aurora",
   palette: 0,
   mood: "Flow",
   sensitivity: 1,
@@ -32,6 +22,7 @@ export const defaults: Settings = {
   intensity: 1,
   automatic: true,
   autoCycle: true,
+  tourFavourites: false,
   quality: "Auto",
   reduced: "system",
   large: false,
@@ -41,7 +32,7 @@ export const defaults: Settings = {
   favourites: [],
   palettes: {},
 };
-const key = "music-wall.v1";
+const key = "music-wall.v5";
 const record = (x: unknown): x is Record<string, unknown> =>
   typeof x === "object" && x !== null && !Array.isArray(x);
 const range = (v: unknown, min: number, max: number) =>
@@ -77,6 +68,7 @@ export function parseStore(text: string): Store {
     !visualValid(s) ||
     !record(s) ||
     (s.automatic !== undefined && typeof s.automatic !== "boolean") ||
+    (s.tourFavourites !== undefined && typeof s.tourFavourites !== "boolean") ||
     (s.autoCycle !== undefined && typeof s.autoCycle !== "boolean") ||
     !["Auto", "High", "Balanced", "Low power"].includes(s.quality as string) ||
     !["system", "on", "off"].includes(s.reduced as string) ||
@@ -120,6 +112,7 @@ export function parseStore(text: string): Store {
       ...pickVisual(s),
       automatic: s.automatic ?? true,
       autoCycle: s.autoCycle ?? true,
+      tourFavourites: s.tourFavourites ?? false,
       quality: s.quality as Settings["quality"],
       reduced: s.reduced as Settings["reduced"],
       large: s.large as boolean,
@@ -156,13 +149,23 @@ export function pickVisual(s: VisualSettings): VisualSettings {
 }
 export function loadStore(): { store: Store; warning: string } {
   try {
-    const raw = localStorage.getItem(key);
-    return {
-      store: raw
+    const current = localStorage.getItem(key);
+    const raw = current ?? localStorage.getItem("music-wall.v1");
+    const store: Store =
+      raw !== null
         ? parseStore(raw)
-        : { version: 1, settings: { ...defaults }, looks: [] },
-      warning: "",
-    };
+        : { version: 1, settings: { ...defaults }, looks: [] };
+    // Start an existing automatic tour with the new opening scene once.
+    // Held scenes, manual mode and subsequent sessions resume exactly.
+    if (
+      current === null &&
+      store.settings.automatic &&
+      store.settings.autoCycle
+    ) {
+      store.settings.scene = "aurora";
+      store.settings.palette = store.settings.palettes.aurora ?? 0;
+    }
+    return { store, warning: "" };
   } catch {
     return {
       store: { version: 1, settings: { ...defaults }, looks: [] },

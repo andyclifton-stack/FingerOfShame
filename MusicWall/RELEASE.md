@@ -6,7 +6,11 @@ The existing hub repository is `https://github.com/andyclifton-stack/FingerOfSha
 
 Music Wall's release URL is `https://fingergame.co.uk/FingerOfShame/MusicWall/`. The manifest, asset paths and service-worker scope are relative, so the app is isolated to its subdirectory.
 
-## Development workspace preparation
+## Version 5 release
+
+The December release uses a separate checkout of the latest remote master. Only the MusicWall source, its hub description and the hub script cache version change. The October staging overlay below is historical and must be refreshed before any reuse. See VERSIONS.md for the Version 4 rollback point.
+
+## Original development workspace preparation
 
 The following staging paths and helper scripts belong to the original development workspace; they are not included in the public MusicWall source folder.
 

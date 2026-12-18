@@ -18,7 +18,7 @@ export class SceneRenderer {
   private a = new THREE.WebGLRenderTarget(1, 1);
   private b = new THREE.WebGLRenderTarget(1, 1);
   private compositor: THREE.ShaderMaterial;
-  private current = 0;
+  private current = -1;
   private previous = 0;
   private blend = 1;
   private time = 0;
@@ -136,9 +136,9 @@ export class SceneRenderer {
   ) {
     const next = scenes.findIndex((x) => x.id === s.scene);
     if (next !== this.current) {
-      this.previous = this.current;
+      this.previous = this.current < 0 ? next : this.current;
       this.current = next;
-      this.blend = 0;
+      this.blend = paused || this.current === this.previous ? 1 : 0;
       this.currentPalette = -1;
     }
     if (this.currentPalette !== s.palette) {

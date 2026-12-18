@@ -34,7 +34,7 @@ const HUB_ITEMS = [
     {
         "id": "musicwall",
         "title": "Music Wall",
-        "description": "Ten living artworks for your music. Let Automatic lead, or make the colours and movement your own.",
+        "description": "Explore 13 scenes that move with your music. Play Nightfall, drop in a track or listen to the room.",
         "type": "app",
         "href": "/FingerOfShame/MusicWall/",
         "short": "MW",

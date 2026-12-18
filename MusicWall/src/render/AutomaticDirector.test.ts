@@ -169,3 +169,18 @@ describe("automatic direction", () => {
       expect(d.update(0.1, music(i / 10), defaults).next).toBeUndefined();
   });
 });
+
+it("can tour just favourites and fall back to the whole collection", () => {
+  const director = new AutomaticDirector();
+  const s: typeof defaults = {
+    ...defaults,
+    interval: 30,
+    tourFavourites: true,
+    favourites: ["eclipse", "night"],
+  };
+  expect(director.update(33, music(0.25), s).next?.scene).toBe("eclipse");
+  s.scene = "eclipse";
+  expect(director.update(33, music(0.25), s).next?.scene).toBe("night");
+  s.favourites = [];
+  expect(director.update(33, music(0.25), s).next?.scene).toBe("tunnel");
+});

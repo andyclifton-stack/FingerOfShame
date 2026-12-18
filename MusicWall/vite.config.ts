@@ -12,9 +12,9 @@ export default defineConfig({
         name: "Music Wall",
         short_name: "Music Wall",
         description:
-          "A little space to get lost in sound. Ten living artworks, entirely on your device.",
-        theme_color: "#101116",
-        background_color: "#101116",
+          "Thirteen sound-reactive scenes. Listen to your room, play local music or share tab audio. Works offline.",
+        theme_color: "#070710",
+        background_color: "#070710",
         display: "standalone",
         start_url: "./",
         scope: "./",

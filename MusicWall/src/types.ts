@@ -1,4 +1,7 @@
 export type SceneId =
+  | "aurora"
+  | "eclipse"
+  | "horizon"
   | "velvet"
   | "liquid"
   | "tunnel"
@@ -50,6 +53,7 @@ export interface SavedLook extends VisualSettings {
 export interface Settings extends VisualSettings {
   automatic: boolean;
   autoCycle: boolean;
+  tourFavourites: boolean;
   quality: Quality;
   reduced: "system" | "on" | "off";
   large: boolean;

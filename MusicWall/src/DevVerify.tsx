@@ -1,3 +1,4 @@
+import { nightfall } from "./audio/nightfall";
 import { useEffect, useRef, useState } from "react";
 import { SceneRenderer } from "./render/SceneRenderer";
 import { AutomaticDirector } from "./render/AutomaticDirector";
@@ -119,7 +120,7 @@ export default function DevVerify() {
           throw new Error(scene.name + " moves while visually paused");
       }
       say(
-        "PASS all ten scenes respond separately to beat accents and melody/treble; all freeze exactly when paused",
+        "PASS all 13 scenes respond separately to beat accents and melody/treble; all freeze exactly when paused",
       );
       for (const scene of scenes) {
         for (const key of [
@@ -151,7 +152,7 @@ export default function DevVerify() {
         }
       }
       say(
-        "PASS five independent effect sliders change rendered output in all ten scenes (50 comparisons)",
+        "PASS five independent effect sliders change rendered output in all 13 scenes (65 comparisons)",
       );
       const base = r.debug;
       r.resize(640, 360, "Balanced");
@@ -209,6 +210,18 @@ export default function DevVerify() {
           say("FAIL " + ext.toUpperCase() + ": " + (e as Error).message);
         }
       }
+      a.addFiles([nightfall()]);
+      a.setVolume(0);
+      await a.play(a.queue.length - 1);
+      let musicPeak = 0;
+      const songStart = performance.now();
+      while (performance.now() - songStart < 1200) {
+        await nextFrame();
+        musicPeak = Math.max(musicPeak, a.sample(1, 0.016, 1).energy);
+      }
+      if (musicPeak < 0.15 || Math.abs(a.media.duration - 40) > 0.05)
+        throw new Error("Nightfall decoding failed");
+      say("PASS Nightfall playback and analysis; peak " + musicPeak.toFixed(3));
       for (let i = 0; i < 20; i++) {
         a.demo();
         await a.play(i % a.queue.length);

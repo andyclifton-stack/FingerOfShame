@@ -1,5 +1,11 @@
-import { describe, it, expect } from "vitest";
-import { defaults, parseStore, mergeStores } from "./storage";
+import { describe, it, expect, vi } from "vitest";
+import {
+  defaults,
+  loadStore,
+  saveStore,
+  parseStore,
+  mergeStores,
+} from "./storage";
 import type { Store } from "./types";
 const sample = (): Store => ({
   version: 1,
@@ -26,7 +32,7 @@ const sample = (): Store => ({
   ],
 });
 describe("settings transfer", () => {
-  it.each(["spectrum", "waveform"] as const)(
+  it.each(["spectrum", "waveform", "aurora", "eclipse", "horizon"] as const)(
     "round-trips %s looks, palettes, favourites and tour timing",
     (scene) => {
       const store = sample();
@@ -115,6 +121,7 @@ describe("settings transfer", () => {
     { motion: -1 },
     { automatic: "yes" },
     { autoCycle: null },
+    { tourFavourites: "all" },
     { intensity: 2 },
     { beatImpact: 3 },
     { melodyDetail: -1 },
@@ -173,4 +180,30 @@ describe("settings transfer", () => {
     expect(parsed).not.toHaveProperty("recordAudio");
     expect(parsed.settings).not.toHaveProperty("microphone");
   });
+});
+
+it("upgrades an active tour once without changing the rollback data or held scenes", () => {
+  const original = sample();
+  original.settings.scene = "night";
+  const legacy = JSON.stringify(original);
+  const local = new Map([["music-wall.v1", legacy]]);
+  vi.stubGlobal("localStorage", {
+    getItem: (k: string) => local.get(k) ?? null,
+    setItem: (k: string, v: string) => local.set(k, v),
+  });
+  try {
+    const upgraded = loadStore().store;
+    expect(upgraded.settings.scene).toBe("aurora");
+    expect(upgraded.looks).toEqual(original.looks);
+    upgraded.settings.scene = "eclipse";
+    saveStore(upgraded);
+    expect(loadStore().store.settings.scene).toBe("eclipse");
+    expect(local.get("music-wall.v1")).toBe(legacy);
+    local.delete("music-wall.v5");
+    original.settings.autoCycle = false;
+    local.set("music-wall.v1", JSON.stringify(original));
+    expect(loadStore().store.settings.scene).toBe("night");
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
